@@ -101,7 +101,17 @@ export const seedData = async () => {
         list.findIndex((b) => b.month === item.month) === index
     );
 
+  // 이미 예산이 있는 달은 건너뛴다 (두 번 눌러도 monthIndex 중복 오류가 나지 않게)
+  const existingBudgets = await db.getAll("budgets");
+  const hasBudget = (month: string) =>
+    existingBudgets.some(
+      (b) =>
+        startOfMonth(new Date(b.month)).getTime() ===
+        startOfMonth(new Date(month)).getTime()
+    );
+
   for (const budget of budgetsData) {
+    if (hasBudget(budget.month)) continue;
     await db.put("budgets", budget);
   }
 };
