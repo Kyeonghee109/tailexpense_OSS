@@ -28,6 +28,13 @@ const TITLE_CATEGORY: Record<string, string> = {
   "도서 구입": "도서",
 };
 
+// 원본 예시 금액은 달러 기준이라 원화에 맞게 키운다 (DB는 금액 × 100 저장)
+// 지출: 한 건 수천~수만 원, 한 달 약 100만 원 / 예산: 한 달 약 110~140만 원
+const toExpenseAmount = (amount: number) =>
+  Math.round((amount * 4) / 10000) * 10000; // ×4, 100원 단위
+const toBudgetAmount = (amount: number) =>
+  Math.round((amount * 270) / 1000000) * 1000000; // ×270, 1만 원 단위
+
 export const seedData = async () => {
   const db = await getDB();
 
@@ -52,6 +59,7 @@ export const seedData = async () => {
     );
     return {
       ...item,
+      amount: toExpenseAmount(item.amount),
       _id: nanoid(),
       date: (index % 2 === 0 ? thisMonth : subMonths(thisMonth, 1)).toISOString(),
       category: findCategoryId(TITLE_CATEGORY[item.title]),
@@ -66,6 +74,7 @@ export const seedData = async () => {
   const budgetsData: IBudget[] = budgets
     .map((item) => ({
       ...item,
+      amount: toBudgetAmount(item.amount),
       month: startOfMonth(
         setYear(item.month, new Date().getFullYear())
       ).toISOString(),
