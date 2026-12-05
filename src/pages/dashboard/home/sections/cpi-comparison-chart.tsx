@@ -277,7 +277,6 @@ export function CpiComparisonChart({ selectedDate }: { selectedDate?: Date }) {
                   stackId="a"
                   fill="var(--color-inflationPart)"
                   maxBarSize={36}
-                  minPointSize={3}
                   shape={roundedTop("inflationPart")}
                 />
                 <Bar
