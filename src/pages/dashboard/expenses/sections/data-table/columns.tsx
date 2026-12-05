@@ -70,7 +70,7 @@ const getColumns = (props: Props): ColumnDef<DataType>[] => {
         );
       },
       cell: ({ row }) => (
-        <div className="capitalize">{row.getValue("title") || "Untitled"}</div>
+        <div className="capitalize">{row.getValue("title") || "제목 없음"}</div>
       ),
     },
     {
@@ -115,7 +115,7 @@ const getColumns = (props: Props): ColumnDef<DataType>[] => {
                 : undefined
             }
           >
-            {category?.name || "Uncategorized"}
+            {category?.name || "미분류"}
           </Badge>
         );
       },

@@ -65,7 +65,7 @@ const getColumns = (props: Props): ColumnDef<ICategory>[] => {
         );
       },
       cell: ({ row }) => (
-        <div className="capitalize">{row.getValue("name") || "Untitled"}</div>
+        <div className="capitalize">{row.getValue("name") || "제목 없음"}</div>
       ),
     },
     {

@@ -1,5 +1,7 @@
 import { CategoryCreateModal } from "~/components/modals/category";
+import BulkDeleteButton from "~/components/common/bulk-delete-button";
 import { Input } from "~/components/ui/input";
+import { deleteCategory } from "~/db/services/category";
 import type { TableType } from "./types";
 
 type Props = {
@@ -20,7 +22,8 @@ const Headers = (props: Props) => {
           className="max-w-sm w-full"
         />
       </div>
-      <div className="flex items-stretch flex-col sm:flex-row sm:items-center">
+      <div className="flex items-stretch flex-col sm:flex-row sm:items-center gap-2">
+        <BulkDeleteButton table={table} itemName="카테고리" onDelete={deleteCategory} />
         <CategoryCreateModal />
       </div>
     </div>

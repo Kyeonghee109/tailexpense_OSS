@@ -1,5 +1,7 @@
 import { ExpenseCreateModal } from "~/components/modals/expense";
+import BulkDeleteButton from "~/components/common/bulk-delete-button";
 import { Input } from "~/components/ui/input";
+import { deleteExpense } from "~/db/services/expense";
 import type { TableType } from "./types";
 
 type Props = {
@@ -20,7 +22,8 @@ const Headers = (props: Props) => {
           className="max-w-sm w-full"
         />
       </div>
-      <div className="flex items-stretch flex-col sm:flex-row sm:items-center">
+      <div className="flex items-stretch flex-col sm:flex-row sm:items-center gap-2">
+        <BulkDeleteButton table={table} itemName="지출" onDelete={deleteExpense} />
         <ExpenseCreateModal />
       </div>
     </div>
