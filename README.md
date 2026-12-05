@@ -50,14 +50,18 @@ TailExpense OSS는 오픈소스 가계부 앱 [TailExpense](https://github.com/t
 - **물가지수 vs 내 소비지수 비교 (KOSIS API)**
   - 지출 등록 창에서 통계청 KOSIS 소비자물가지수를 품목별로 보여줍니다.
   - 물가 변동률과 내 지출 변동률을 비교해 안내합니다.
+  - 대시보드의 **물가 대비 지출 분석** 차트가 카테고리별로 지난달 지출, 물가 상승분, 과소비를 나눠 보여주고, 과소비가 가장 큰 항목을 경고합니다.
 - **반복 지출 자동 기록**
-  - 지출 등록 시 "Repeat this expense"를 선택하면 매일·매주·매월·매년 주기로 자동 기록됩니다. 종료일도 지정할 수 있습니다.
+  - 지출 등록 시 "반복 지출로 등록"을 선택하거나 반복 지출 메뉴의 "새로 추가"를 누르면 매일·매주·매월·매년 주기로 자동 기록됩니다. 종료일도 지정할 수 있습니다.
   - 대시보드에 들어올 때, 1시간마다, 탭으로 돌아올 때 날짜가 된 지출을 자동으로 추가합니다.
-  - Recurring 메뉴에서 반복 지출 목록을 보고 수정·일시정지·재개·삭제할 수 있습니다.
+  - 반복 지출 메뉴에서 반복 지출 목록을 보고 수정·일시정지·재개·삭제할 수 있습니다.
 - **연령대별 지출 비교 (KOSIS API)**
-  - Settings에서 연령대(20s~70+)를 고르면 대시보드에 또래 평균과 이번 달 내 지출을 비교한 그래프가 나옵니다.
+  - 설정에서 연령대(20대~70대 이상)를 고르면 대시보드에 또래 평균과 이번 달 내 지출을 비교한 그래프가 나옵니다. 항목별 그래프에는 내 지출도 함께 표시됩니다.
   - 20대·30대는 통계청 가계금융복지조사(연간), 40대 이상은 가계동향조사(분기)를 사용합니다. 가구당 금액을 평균 가구원 수로 나눠 1인당으로 비교합니다.
-  - 그래프에 통계 기준 시점(예: 2025 annual, Q3 2026)과 통계청 갱신일을 표시합니다.
+  - 그래프에 통계 기준 시점(예: 2025년 연간, 2026년 3분기)과 통계청 갱신일을 표시합니다.
+- **한국어 UI와 사용성 개선**
+  - 앱 전체를 한국어로 번역하고 Pretendard 폰트를 적용했습니다.
+  - 지출·카테고리·예산 표에서 체크한 항목을 한 번에 삭제할 수 있습니다.
 
 ## 🔧 주요 변경 사항
 
@@ -70,7 +74,10 @@ TailExpense OSS는 오픈소스 가계부 앱 [TailExpense](https://github.com/t
 | [#9](https://github.com/Kyeonghee109/tailexpense_OSS/pull/9) | 박주아 | KOSIS 소비자물가지수 API 연동 및 비교 배너 |
 | [#11](https://github.com/Kyeonghee109/tailexpense_OSS/pull/11) | 민경희 | 반복 지출 자동 기록 및 관리 화면, Reminders 삭제, 모바일 입력 창 스크롤 수정 |
 | [#12](https://github.com/Kyeonghee109/tailexpense_OSS/pull/12) | 민경희 | 연령대별 지출 비교 (KOSIS 가계동향조사·가계금융복지조사) |
-| [#13](https://github.com/Kyeonghee109/tailexpense_OSS/pull/13) | 민경희 | Expense Overview 일별 합계 표시, 예산 알림·물가 배너 영어화 및 해당 월 표시 |
+| [#13](https://github.com/Kyeonghee109/tailexpense_OSS/pull/13) | 민경희 | 지출 추이 일별 합계 표시, 예산 알림·물가 배너 해당 월 표시 |
+| [#14](https://github.com/Kyeonghee109/tailexpense_OSS/pull/14) | 박주아 | 물가 대비 지출 분석 차트, 카테고리–물가 품목 연결 |
+| [#15](https://github.com/Kyeonghee109/tailexpense_OSS/pull/15) | 박주아 | 물가상승률 계산 수정 |
+| [#16](https://github.com/Kyeonghee109/tailexpense_OSS/pull/16) | 민경희 | 앱 전체 한국어화, 폰트·UI 정리, 물가 차트 디자인 통일, 일괄 삭제, 반복 지출 추가 버튼, 지난달 대비 계산 수정 |
 
 **변경·추가된 주요 파일**
 
@@ -83,6 +90,9 @@ TailExpense OSS는 오픈소스 가계부 앱 [TailExpense](https://github.com/t
 - `src/db/services/recurring-expense.ts`, `src/hooks/use-recurring-scheduler.ts`: 반복 지출 저장과 자동 기록 스케줄러
 - `src/pages/dashboard/recurring`, `src/components/modals/recurring`: 반복 지출 관리 화면
 - `src/api/kosis-household-api.ts`, `src/pages/dashboard/home/sections/age-comparison.tsx`: 연령대별 지출 통계 조회와 비교 그래프
+- `src/pages/dashboard/home/sections/cpi-comparison-chart.tsx`, `src/utils/cpi-category-mapping.ts`: 물가 대비 지출 분석 차트와 카테고리–물가 품목 연결
+- `src/components/common/bulk-delete-button.tsx`: 표 선택 삭제
+- `src/utils/zod-ko.ts`: 입력 오류 메시지 한국어화
 
 ## 🚀 실행 방법
 
@@ -137,8 +147,8 @@ React 19, TypeScript, Vite, Tailwind CSS 4, Radix UI, Recharts, React Hook Form 
 
 | 이름 | 역할 |
 |---|---|
-| 민경희 | 예산 임계치 알림, 반복 지출, 연령대별 지출 비교, 배포 및 환경 구축 |
-| 박주아 | 공공데이터·KOSIS API 연동 |
+| 민경희 | 예산 임계치 알림, 반복 지출, 연령대별 지출 비교, 한국어화·UI, 배포 및 환경 구축 |
+| 박주아 | 공공데이터·KOSIS API 연동, 물가 대비 지출 분석 |
 
 ## 📄 License
 
