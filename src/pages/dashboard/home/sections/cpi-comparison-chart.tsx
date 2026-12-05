@@ -36,21 +36,28 @@ const chartConfig = {
   overspendingPart: { label: "과소비", color: BUDGET_LEVEL_COLOR.danger },
 } satisfies ChartConfig;
 
-// 쌓인 막대에서 맨 위 조각만 위쪽 모서리를 둥글게 (예산 사용 그래프와 같은 radius)
+// 쌓인 막대 전체가 다른 그래프(radius 4)처럼 보이도록 맨 위 조각은 위쪽, 맨 아래 조각은 아래쪽 모서리를 둥글게
 const STACK_ORDER = ["lastMonth", "inflationPart", "overspendingPart"] as const;
-const roundedTop =
+const R = 4;
+const roundedStack =
   (key: (typeof STACK_ORDER)[number]) =>
   (props: any) => {
+    if (!props.height) return <g />;
     const row = props.payload as Record<string, number>;
-    const above = STACK_ORDER.slice(STACK_ORDER.indexOf(key) + 1);
-    const isTop = above.every((k) => !row[k]);
-    // 조각 경계가 반투명하게 그려져 틈처럼 보이지 않도록, 아래 조각을 위로 1px 늘려 겹친다
-    // (테두리를 쓰면 폭이 넓어져 조각마다 가로 길이가 달라 보인다)
-    if (isTop || !props.height) {
-      return <Rectangle {...props} radius={isTop ? [4, 4, 0, 0] : 0} />;
-    }
-    return (
-      <Rectangle {...props} y={props.y - 1} height={props.height + 1} radius={0} />
+    const i = STACK_ORDER.indexOf(key);
+    const isTop = STACK_ORDER.slice(i + 1).every((k) => !row[k]);
+    const isBottom = STACK_ORDER.slice(0, i).every((k) => !row[k]);
+    const radius: [number, number, number, number] = [
+      isTop ? R : 0,
+      isTop ? R : 0,
+      isBottom ? R : 0,
+      isBottom ? R : 0,
+    ];
+    // 조각 경계가 틈처럼 보이지 않도록 위에 조각이 있으면 위로 1px 늘려 겹친다
+    return isTop ? (
+      <Rectangle {...props} radius={radius} />
+    ) : (
+      <Rectangle {...props} y={props.y - 1} height={props.height + 1} radius={radius} />
     );
   };
 
@@ -277,21 +284,21 @@ export function CpiComparisonChart({ selectedDate }: { selectedDate?: Date }) {
                   stackId="a"
                   fill="var(--color-lastMonth)"
                   maxBarSize={64}
-                  shape={roundedTop("lastMonth")}
+                  shape={roundedStack("lastMonth")}
                 />
                 <Bar
                   dataKey="inflationPart"
                   stackId="a"
                   fill="var(--color-inflationPart)"
                   maxBarSize={64}
-                  shape={roundedTop("inflationPart")}
+                  shape={roundedStack("inflationPart")}
                 />
                 <Bar
                   dataKey="overspendingPart"
                   stackId="a"
                   fill="var(--color-overspendingPart)"
                   maxBarSize={64}
-                  shape={roundedTop("overspendingPart")}
+                  shape={roundedStack("overspendingPart")}
                 />
               </BarChart>
             </ChartContainer>
