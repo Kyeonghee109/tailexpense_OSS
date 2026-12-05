@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from "recharts";
+import { Bar, BarChart, CartesianGrid, Rectangle, XAxis, YAxis } from "recharts";
 import { fetchConsumerPriceIndex, type CpiCategoryData } from "~/api/kosis-api";
 import { Badge } from "~/components/ui/badge";
 import {
@@ -35,6 +35,17 @@ const chartConfig = {
   inflationPart: { label: "물가 상승분", color: BUDGET_LEVEL_COLOR.warning },
   overspendingPart: { label: "과소비", color: BUDGET_LEVEL_COLOR.danger },
 } satisfies ChartConfig;
+
+// 쌓인 막대에서 맨 위 조각만 위쪽 모서리를 둥글게 (예산 사용 그래프와 같은 radius)
+const STACK_ORDER = ["lastMonth", "inflationPart", "overspendingPart"] as const;
+const roundedTop =
+  (key: (typeof STACK_ORDER)[number]) =>
+  (props: any) => {
+    const row = props.payload as Record<string, number>;
+    const above = STACK_ORDER.slice(STACK_ORDER.indexOf(key) + 1);
+    const isTop = above.every((k) => !row[k]);
+    return <Rectangle {...props} radius={isTop ? [4, 4, 0, 0] : 0} />;
+  };
 
 interface ChartRow {
   category: string;
@@ -254,18 +265,27 @@ export function CpiComparisonChart({ selectedDate }: { selectedDate?: Date }) {
                   }
                 />
                 <ChartLegend content={<ChartLegendContent />} />
-                <Bar dataKey="lastMonth" stackId="a" fill="var(--color-lastMonth)" />
+                <Bar
+                  dataKey="lastMonth"
+                  stackId="a"
+                  fill="var(--color-lastMonth)"
+                  maxBarSize={36}
+                  shape={roundedTop("lastMonth")}
+                />
                 <Bar
                   dataKey="inflationPart"
                   stackId="a"
                   fill="var(--color-inflationPart)"
+                  maxBarSize={36}
                   minPointSize={3}
+                  shape={roundedTop("inflationPart")}
                 />
                 <Bar
                   dataKey="overspendingPart"
                   stackId="a"
                   fill="var(--color-overspendingPart)"
-                  radius={[4, 4, 0, 0]}
+                  maxBarSize={36}
+                  shape={roundedTop("overspendingPart")}
                 />
               </BarChart>
             </ChartContainer>
