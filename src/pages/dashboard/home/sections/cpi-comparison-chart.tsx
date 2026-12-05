@@ -18,10 +18,10 @@ interface ChartRow {
   category: string;
   cpiName: string;
   cpiRate: number;
-  lastMonth: number;        // 지난달 기본 지출 (회색)
-  inflationPart: number;    // 물가 상승 탓 증가분 (노란색)
-  overspendingPart: number; // 순수 과소비 증가분 (빨간색)
-  thisMonthTotal: number;   // 이번 달 실제 총 지출
+  lastMonth: number;
+  inflationPart: number;
+  overspendingPart: number;
+  thisMonthTotal: number;
 }
 
 export function CpiComparisonChart({ selectedDate }: { selectedDate?: Date }) {
@@ -29,7 +29,6 @@ export function CpiComparisonChart({ selectedDate }: { selectedDate?: Date }) {
   const [periodLabel, setPeriodLabel] = useState<string>("");
   const [loading, setLoading] = useState<boolean>(true);
 
-  // 객체 참조가 아닌 "연-월" 문자열로 고정해서 무한 리렌더링 방지
   const targetDate = selectedDate ?? new Date();
   const year = targetDate.getFullYear();
   const month = targetDate.getMonth();
@@ -59,7 +58,6 @@ export function CpiComparisonChart({ selectedDate }: { selectedDate?: Date }) {
         const cpiMap = new Map<string, CpiCategoryData>();
         cpiList.forEach((item) => cpiMap.set(item.categoryCode, item));
 
-        // 카테고리 ID -> 이름 매핑 (ICategory 필드명이 title 또는 name일 수 있음)
         const catMap = new Map<string, string>();
         categories.forEach((c: any) => {
           const id = c.id ?? c._id;
@@ -69,7 +67,6 @@ export function CpiComparisonChart({ selectedDate }: { selectedDate?: Date }) {
           }
         });
 
-        // IExpense 구조에 맞게 카테고리명 안전하게 추출
         const extractCategoryName = (expense: any): string => {
           if (expense.category && typeof expense.category === "object") {
             return expense.category.title || expense.category.name || "미분류";
@@ -97,17 +94,26 @@ export function CpiComparisonChart({ selectedDate }: { selectedDate?: Date }) {
         });
 
         const allCatNames = Array.from(new Set([...thisSumByCat.keys(), ...lastSumByCat.keys()]));
+        const baseYearDiff = Math.max(year - 2020, 1);
 
         const rows: ChartRow[] = allCatNames.map((catName) => {
           const lastVal = Math.round(lastSumByCat.get(catName) || 0);
           const thisVal = Math.round(thisSumByCat.get(catName) || 0);
           const kosisCode = resolveKosisCode(catName);
           const cpiInfo = cpiMap.get(kosisCode) || cpiMap.get("0");
-          const rate = cpiInfo ? cpiInfo.momRate : 0;
 
-          const inflationCost = lastVal > 0 && rate > 0 ? Math.round(lastVal * (rate / 100)) : 0;
-          const expectedLimit = lastVal + inflationCost;
-          const overspend = thisVal > expectedLimit ? thisVal - expectedLimit : 0;
+          const rawIndex = Number((cpiInfo as any)?.latestIndex ?? (cpiInfo as any)?.index ?? 0);
+          const annualizedCpi =
+            rawIndex > 100
+              ? Number(((rawIndex - 100) / baseYearDiff).toFixed(2))
+              : 0;
+
+          const rate = Math.max(cpiInfo?.yoyRate ?? 0, annualizedCpi);
+
+          const actualIncrease = Math.max(thisVal - lastVal, 0);
+          const rawInflationCost = lastVal > 0 && rate > 0 ? Math.round(lastVal * (rate / 100)) : 0;
+          const inflationCost = Math.min(rawInflationCost, actualIncrease);
+          const overspend = Math.max(actualIncrease - inflationCost, 0);
 
           return {
             category: catName,
@@ -120,7 +126,11 @@ export function CpiComparisonChart({ selectedDate }: { selectedDate?: Date }) {
           };
         });
 
-        setChartData(rows);
+        const topRows = rows
+          .sort((a, b) => b.thisMonthTotal + b.lastMonth - (a.thisMonthTotal + a.lastMonth))
+          .slice(0, 7);
+
+        setChartData(topRows);
       } catch (err) {
         console.error("물가 비교 차트 데이터 생성 실패:", err);
       } finally {
@@ -131,9 +141,13 @@ export function CpiComparisonChart({ selectedDate }: { selectedDate?: Date }) {
     loadComparisonData();
   }, [monthKey]);
 
-  const worstCategory = [...chartData]
-    .filter((d) => d.overspendingPart > 0)
-    .sort((a, b) => b.overspendingPart - a.overspendingPart)[0];
+  const worstCategory =
+    [...chartData]
+      .filter((d) => d.lastMonth > 0 && d.overspendingPart > 0)
+      .sort((a, b) => b.overspendingPart - a.overspendingPart)[0] ||
+    [...chartData]
+      .filter((d) => d.overspendingPart > 0)
+      .sort((a, b) => b.overspendingPart - a.overspendingPart)[0];
 
   return (
     <div className="rounded-xl border bg-card p-5 shadow-sm space-y-4">
@@ -141,7 +155,7 @@ export function CpiComparisonChart({ selectedDate }: { selectedDate?: Date }) {
         <div>
           <h3 className="text-base font-semibold">물가 상승 탓 vs 내 순수 과소비 분석</h3>
           <p className="text-xs text-muted-foreground">
-            지난달 지출에 국가 물가 상승률을 반영한 적정선과 이번 달 실제 지출을 비교합니다.
+            지난달 지출에 통계청 누적 소비자물가 상승률을 반영한 적정선과 이번 달 실제 지출을 비교합니다.
           </p>
         </div>
         {periodLabel && (
@@ -193,13 +207,19 @@ export function CpiComparisonChart({ selectedDate }: { selectedDate?: Date }) {
                 labelFormatter={(label) => {
                   const item = chartData.find((d) => d.category === label);
                   return item
-                    ? `${label} (연동 물가: ${item.cpiName} ${item.cpiRate > 0 ? `+${item.cpiRate}%` : `${item.cpiRate}%`})`
+                    ? `${label} (연동 물가: ${item.cpiName} +${item.cpiRate}%)`
                     : String(label);
                 }}
               />
               <Legend wrapperStyle={{ fontSize: "12px" }} />
               <Bar dataKey="lastMonth" name="지난달 기본 지출" stackId="a" fill="#94a3b8" />
-              <Bar dataKey="inflationPart" name="물가 상승 탓 (불가피)" stackId="a" fill="#f59e0b" />
+              <Bar
+                dataKey="inflationPart"
+                name="물가 상승 탓 (불가피)"
+                stackId="a"
+                fill="#f59e0b"
+                minPointSize={4}
+              />
               <Bar
                 dataKey="overspendingPart"
                 name="순수 과소비 (줄여야 할 금액)"
