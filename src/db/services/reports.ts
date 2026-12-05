@@ -2,13 +2,24 @@ import {
   endOfMonth,
   endOfYear,
   format,
-  formatISO,
   parseISO,
   startOfMonth,
   startOfYear,
   subMonths,
 } from "date-fns";
 import { getDB } from "../index";
+
+// 지출 날짜는 toISOString(UTC "Z")으로 저장되므로 조회 범위도 같은 형식이어야 한다
+const utc = (date: Date) => date.toISOString();
+
+const getBudgetsBetween = async (start: Date, end: Date) => {
+  const db = await getDB();
+  const all = await db.getAll("budgets");
+  return all.filter((item) => {
+    const time = new Date(item.month).getTime();
+    return time >= start.getTime() && time <= end.getTime();
+  });
+};
 
 export const getStats = async (date: string) => {
   const db = await getDB();
@@ -17,16 +28,9 @@ export const getStats = async (date: string) => {
   const prevMonth = subMonths(currentMonth, 1);
 
   // Budgets ----------------------------------------------------------------------
-  const budgets = await db.getAllFromIndex(
-    "budgets",
-    "monthIndex",
-    IDBKeyRange.bound(
-      formatISO(prevMonth),
-      formatISO(endOfMonth(currentMonth)),
-      false,
-      false
-    )
-  );
+  // 예산 month는 저장 경로에 따라 "+09:00"/"Z" 형식이 섞여 있어 문자열 범위 조회가 어긋난다.
+  // 예산은 개수가 적으니 전부 읽고 실제 시각으로 비교한다.
+  const budgets = await getBudgetsBetween(prevMonth, endOfMonth(currentMonth));
 
   const budget = budgets.find(
     (item) => currentMonth.getTime() === new Date(item.month).getTime()
@@ -45,8 +49,8 @@ export const getStats = async (date: string) => {
     "expenses",
     "dateIndex",
     IDBKeyRange.bound(
-      formatISO(currentMonth),
-      formatISO(endOfMonth(currentMonth)),
+      utc(currentMonth),
+      utc(endOfMonth(currentMonth)),
       false,
       false
     )
@@ -55,8 +59,8 @@ export const getStats = async (date: string) => {
     "expenses",
     "dateIndex",
     IDBKeyRange.bound(
-      formatISO(startOfMonth(prevMonth)),
-      formatISO(endOfMonth(prevMonth)),
+      utc(startOfMonth(prevMonth)),
+      utc(endOfMonth(prevMonth)),
       false,
       false
     )
@@ -101,8 +105,8 @@ export const getCategoryStats = async (month: string) => {
     "expenses",
     "dateIndex",
     IDBKeyRange.bound(
-      formatISO(startOfMonth(currentDate)),
-      formatISO(endOfMonth(currentDate)),
+      utc(startOfMonth(currentDate)),
+      utc(endOfMonth(currentDate)),
       false,
       false
     )
@@ -142,16 +146,12 @@ export const getYearlyStats = async (year: number) => {
   const yearStart = startOfYear(new Date(`${year}-01-01`));
   const yearEnd = endOfYear(new Date(`${year}-12-31`));
 
-  const budgets = await db.getAllFromIndex(
-    "budgets",
-    "monthIndex",
-    IDBKeyRange.bound(formatISO(yearStart), formatISO(yearEnd), false, false)
-  );
+  const budgets = await getBudgetsBetween(yearStart, yearEnd);
 
   const expenses = await db.getAllFromIndex(
     "expenses",
     "dateIndex",
-    IDBKeyRange.bound(formatISO(yearStart), formatISO(yearEnd), false, false)
+    IDBKeyRange.bound(utc(yearStart), utc(yearEnd), false, false)
   );
 
   // Initialize yearly totals and breakdowns
