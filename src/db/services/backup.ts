@@ -101,7 +101,7 @@ export const exportCSV = async () => {
     ),
   ];
   // BOM을 붙여야 엑셀에서 한글이 깨지지 않는다
-  download("﻿" + lines.join("\r\n"), `tailexpense-expenses-${stamp()}.csv`, "text/csv;charset=utf-8");
+  download("\uFEFF" + lines.join("\r\n"), `tailexpense-expenses-${stamp()}.csv`, "text/csv;charset=utf-8");
   return expenses.length;
 };
 
@@ -261,7 +261,7 @@ const importBackup = async (data: BackupData): Promise<ImportResult> => {
 };
 
 const importCSV = async (text: string): Promise<ImportResult> => {
-  const rows = parseCSV(text.replace(/^﻿/, ""));
+  const rows = parseCSV(text.replace(/^\uFEFF/, ""));
   if (rows.length < 2) throw new Error("CSV에 데이터 행이 없습니다.");
 
   const header = rows[0].map((h) => h.trim().toLowerCase());
