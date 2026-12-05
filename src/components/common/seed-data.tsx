@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { toast } from "sonner";
 import { seedData } from "~/db/seed";
+import { refreshAllData } from "~/db/services/backup";
 import { Button } from "../ui/button";
 
 type Props = {};
@@ -13,6 +14,8 @@ const SeedData = (_props: Props) => {
     const toastId = toast.loading("예시 데이터를 추가하는 중...");
     try {
       await seedData();
+      // 화면의 목록·차트가 바로 다시 불러와지도록 캐시를 갱신한다
+      await refreshAllData();
 
       toast.success("예시 데이터를 추가했어요", { id: toastId });
     } catch (error) {

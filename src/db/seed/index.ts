@@ -38,10 +38,15 @@ const toBudgetAmount = (amount: number) =>
 export const seedData = async () => {
   const db = await getDB();
 
-  const categoriesData: ICategory[] = categories.map((item) => ({
-    ...item,
-    _id: nanoid(),
-  }));
+  // 같은 이름의 카테고리가 이미 있으면 재사용한다 (다시 눌러도 카테고리가 중복되지 않게)
+  const existingCategories = await db.getAll("categories");
+  const categoriesData: ICategory[] = categories.map(
+    (item) =>
+      existingCategories.find((c) => c.name === item.name) ?? {
+        ...item,
+        _id: nanoid(),
+      }
+  );
 
   for (const category of categoriesData) {
     await db.put("categories", category);
@@ -85,7 +90,17 @@ export const seedData = async () => {
         list.findIndex((b) => b.month === item.month) === index
     );
 
+  // 이미 예산이 있는 달은 건너뛴다 (두 번 눌러도 monthIndex 중복 오류가 나지 않게)
+  const existingBudgets = await db.getAll("budgets");
+  const hasBudget = (month: string) =>
+    existingBudgets.some(
+      (b) =>
+        startOfMonth(new Date(b.month)).getTime() ===
+        startOfMonth(new Date(month)).getTime()
+    );
+
   for (const budget of budgetsData) {
+    if (hasBudget(budget.month)) continue;
     await db.put("budgets", budget);
   }
 };
