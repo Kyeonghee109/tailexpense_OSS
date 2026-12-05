@@ -9,9 +9,12 @@ import {
 import { frequencyOptions } from "~/components/modals/recurring/frequency";
 import CategoryField from "../common/category-field";
 
-type Props = {};
+type Props = {
+  /** 반복 지출 전용 모드: 체크박스 없이 반복 설정만 보여준다 */
+  recurringOnly?: boolean;
+};
 
-const Fields = (_props: Props) => {
+const Fields = ({ recurringOnly }: Props) => {
   const { watch } = useFormContext();
   const isRecurring = watch("isRecurring");
 
@@ -24,11 +27,13 @@ const Fields = (_props: Props) => {
         name="date"
         label={isRecurring ? "시작일" : "날짜"}
       />
-      <RHFCheckboxField
-        name="isRecurring"
-        label="반복 지출로 등록"
-        description="정해진 주기마다 이 지출을 자동으로 기록해요."
-      />
+      {!recurringOnly && (
+        <RHFCheckboxField
+          name="isRecurring"
+          label="반복 지출로 등록"
+          description="정해진 주기마다 이 지출을 자동으로 기록해요."
+        />
+      )}
       {isRecurring && (
         <div className="space-y-3 rounded-md border p-3">
           <RHFSelectField

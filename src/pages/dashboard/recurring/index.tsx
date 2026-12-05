@@ -2,6 +2,7 @@ import { format } from "date-fns";
 import { Pause, Pencil, Play, Repeat, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
+import { ExpenseCreateModal } from "~/components/modals/expense/create";
 import { frequencyLabel } from "~/components/modals/recurring/frequency";
 import { RecurringUpdateModal } from "~/components/modals/recurring/update";
 import {
@@ -105,10 +106,9 @@ const DashboardRecurringPage = () => {
         ]}
       />
 
-      <p className="text-sm text-muted-foreground mb-4">
-        반복 지출은 기록할 날짜가 되면 지출 내역에 자동으로 추가돼요. 지출 → 새로
-        추가 → “반복 지출로 등록”에서 만들 수 있어요.
-      </p>
+      <div className="flex justify-end mb-4">
+        <ExpenseCreateModal recurringOnly />
+      </div>
 
       {isLoading && (
         <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
