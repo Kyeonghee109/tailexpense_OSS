@@ -17,7 +17,7 @@ const ThemeToggler = (props: Props) => {
         onClick={toggleTheme}
       >
         {theme === "dark" ? <LucideSun /> : <LucideMoon />}
-        <span>Theme</span>
+        <span>테마</span>
       </SidebarMenuButton>
     </SidebarMenuItem>
   );

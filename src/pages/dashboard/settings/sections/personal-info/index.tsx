@@ -7,6 +7,7 @@ import {
   Card,
   CardContent,
   CardDescription,
+  CardTitle,
   CardFooter,
   CardHeader,
 } from "~/components/ui/card";
@@ -35,7 +36,7 @@ const PersonalInfoSection = (_props: Props) => {
 
   const onSubmit: SubmitHandler<SchemaType> = (values) => {
     saveData({ ...values, ageGroup: values.ageGroup || null });
-    toast.success("Personal info updated");
+    toast.success("개인 정보를 저장했어요");
   };
 
   const onReset = () => {
@@ -49,7 +50,7 @@ const PersonalInfoSection = (_props: Props) => {
   return (
     <Card className="max-w-xl w-full mb-10 shadow-none">
       <CardHeader>
-        <CardDescription>Personal Info</CardDescription>
+        <CardTitle className="text-base">개인 정보</CardTitle>
       </CardHeader>
       <Form {...formOptions}>
         <form onSubmit={handleSubmit(onSubmit)} onReset={onReset}>
@@ -58,7 +59,7 @@ const PersonalInfoSection = (_props: Props) => {
           </CardContent>
           <CardFooter className="gap-2 flex-wrap">
             <Button size={"sm"} type="submit">
-              Update Details
+              저장
             </Button>
             <Button
               size={"sm"}
@@ -66,7 +67,7 @@ const PersonalInfoSection = (_props: Props) => {
               type="reset"
               disabled={!formState.isDirty}
             >
-              Cancel Changes
+              변경 취소
             </Button>
           </CardFooter>
         </form>

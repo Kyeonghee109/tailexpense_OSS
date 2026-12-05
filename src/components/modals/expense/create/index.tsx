@@ -26,13 +26,19 @@ const defaultValues: SchemaType = {
   endDate: null,
 };
 
-export const ExpenseCreateModal = () => {
+type Props = {
+  /** 반복 지출 페이지에서 쓰는 반복 지출 전용 등록 창 */
+  recurringOnly?: boolean;
+};
+
+export const ExpenseCreateModal = ({ recurringOnly = false }: Props) => {
   const [modal, setModal] = useState(false);
   const { trigger: addExpense, isMutating: isAdding } = useAddExpense();
   const { trigger: addRecurring, isMutating: isAddingRecurring } =
     useAddRecurringExpense();
   const isMutating = isAdding || isAddingRecurring;
-  const formOptions = useForm({ defaultValues, resolver: zodResolver(Schema) });
+  const initialValues = { ...defaultValues, isRecurring: recurringOnly };
+  const formOptions = useForm({ defaultValues: initialValues, resolver: zodResolver(Schema) });
   const { handleSubmit, reset, watch } = formOptions;
   const currentAmount = Number(watch("amount")) || 0;
   const currentDate = watch("date");
@@ -41,7 +47,7 @@ export const ExpenseCreateModal = () => {
     const { isRecurring, frequency, endDate, ...expense } = values;
     const newAmountScaled = expense.amount * 100;
 
-    const onError = () => toast.error("Transaction creation failed");
+    const onError = () => toast.error("지출 등록에 실패했어요");
 
     if (isRecurring) {
       await addRecurring(
@@ -56,8 +62,8 @@ export const ExpenseCreateModal = () => {
         {
           onSuccess: async () => {
             // budget check runs in the scheduler for the expenses it adds
-            toast.success("Recurring transaction created!");
-            reset(defaultValues);
+            toast.success("반복 지출을 등록했어요");
+            reset(initialValues);
             setModal(false);
           },
           onError,
@@ -74,11 +80,11 @@ export const ExpenseCreateModal = () => {
       },
       {
         onSuccess: async () => {
-          toast.success("Transaction created!");
+          toast.success("지출을 등록했어요");
 
           await checkBudgetThreshold(expense.date);
 
-          reset(defaultValues);
+          reset(initialValues);
           setModal(false);
         },
         onError,
@@ -89,22 +95,28 @@ export const ExpenseCreateModal = () => {
   return (
     <>
       <Button variant="secondary" onClick={() => setModal(true)}>
-        Add New
+        새로 추가
       </Button>
       <ResponsiveModal
-        title="New Transaction"
-        description="Complete the form to create a new transaction."
+        title={recurringOnly ? "새 반복 지출" : "새 지출"}
+        description={
+          recurringOnly
+            ? "정해진 주기마다 자동으로 기록할 지출을 등록하세요."
+            : "내용을 입력해 새 지출을 등록하세요."
+        }
         contentProps={{ className: "md:max-w-[425px]" }}
         open={modal}
         onOpenChange={setModal}
       >
         <Form {...formOptions}>
           <form onSubmit={handleSubmit(onSubmit)}>
-            <Fields />
-            <CpiBanner currentAmount={Number(currentAmount) || 0} targetDate={currentDate} />  
+            <Fields recurringOnly={recurringOnly} />
+            {!recurringOnly && (
+              <CpiBanner currentAmount={Number(currentAmount) || 0} targetDate={currentDate} />
+            )}
             <DialogFooter>
               <Button type="submit" disabled={isMutating}>
-                Create
+                등록
               </Button>
             </DialogFooter>
           </form>

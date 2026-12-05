@@ -47,7 +47,7 @@ const LayoutSidebar = () => {
       </SidebarHeader>
       <SidebarContent className={isOpen ? "px-3" : ""}>
         <SidebarGroup>
-          <SidebarGroupLabel>General</SidebarGroupLabel>
+          <SidebarGroupLabel>메뉴</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
               {generalLinks.map((item) => (
@@ -69,7 +69,7 @@ const LayoutSidebar = () => {
           </SidebarGroupContent>
         </SidebarGroup>
         <SidebarGroup>
-          <SidebarGroupLabel>System</SidebarGroupLabel>
+          <SidebarGroupLabel>시스템</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
               {systemLinks.map((item) => (

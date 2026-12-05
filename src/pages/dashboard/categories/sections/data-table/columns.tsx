@@ -30,14 +30,14 @@ const getColumns = (props: Props): ColumnDef<ICategory>[] => {
             (table.getIsSomePageRowsSelected() && "indeterminate")
           }
           onCheckedChange={(value) => table.toggleAllPageRowsSelected(!!value)}
-          aria-label="Select all"
+          aria-label="전체 선택"
         />
       ),
       cell: ({ row }) => (
         <Checkbox
           checked={row.getIsSelected()}
           onCheckedChange={(value) => row.toggleSelected(!!value)}
-          aria-label="Select row"
+          aria-label="행 선택"
         />
       ),
       enableSorting: false,
@@ -48,7 +48,7 @@ const getColumns = (props: Props): ColumnDef<ICategory>[] => {
       header: ({ column }) => {
         return (
           <div className="flex items-center gap-2">
-            Name
+            이름
             <button
               className="hover:text-foreground"
               onClick={() => column.toggleSorting()}
@@ -65,12 +65,12 @@ const getColumns = (props: Props): ColumnDef<ICategory>[] => {
         );
       },
       cell: ({ row }) => (
-        <div className="capitalize">{row.getValue("name") || "Untitled"}</div>
+        <div className="capitalize">{row.getValue("name") || "제목 없음"}</div>
       ),
     },
     {
       accessorKey: "color",
-      header: "Color",
+      header: "색상",
       cell: ({ row }) => {
         const { color } = row.original;
         return (
@@ -93,25 +93,25 @@ const getColumns = (props: Props): ColumnDef<ICategory>[] => {
             contentProps={{ align: "end" }}
             trigger={
               <Button variant="ghost" size="icon" className="size-8">
-                <span className="sr-only">Open menu</span>
+                <span className="sr-only">메뉴 열기</span>
                 <MoreHorizontal className="max-md:hidden" />
                 <MoreVertical className="md:hidden" />
               </Button>
             }
             triggerProps={{ asChild: true }}
             options={[
-              { type: "Label", label: "Actions" },
+              { type: "Label", label: "작업" },
               { type: "Separator", label: "" },
               {
                 type: "Item",
-                label: "Update Details",
+                label: "수정",
                 props: {
                   onClick: () => onUpdate({ ...category }),
                 },
               },
               {
                 type: "Item",
-                label: "Delete",
+                label: "삭제",
                 props: {
                   onClick: () => onDelete(category._id),
                   variant: "destructive",

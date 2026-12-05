@@ -13,11 +13,11 @@ import { BUDGET_LEVEL_COLOR, getBudgetLevel } from "~/utils/budget-alert";
 
 const chartConfig: ChartConfig = {
   budget: {
-    label: "Budget",
+    label: "예산",
     color: "var(--chart-3)",
   },
   expense: {
-    label: "Expense",
+    label: "지출",
     color: "var(--chart-2)",
   },
 };
@@ -40,8 +40,8 @@ const BudgetUsage = () => {
 
   return (
     <div>
-      <h3 className="text-sm uppercase mb-3 font-medium text-muted-foreground">
-        Budget Usage
+      <h3 className="text-base font-semibold mb-3">
+        월별 예산 사용
       </h3>
       <Card>
         <CardContent className="py-5 px-2 sm:px-4">
@@ -53,7 +53,7 @@ const BudgetUsage = () => {
                 tickLine={false}
                 tickMargin={10}
                 axisLine={false}
-                tickFormatter={(value) => value.slice(0, 3)}
+                tickFormatter={(value) => value}
               />
               <ChartTooltip
                 cursor={false}

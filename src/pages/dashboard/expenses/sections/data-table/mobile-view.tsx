@@ -26,7 +26,7 @@ const MobileView = (props: Props) => {
             <Card key={row.id} className="p-4 flex gap-3 items-center">
               <div className="flex flex-col">
                 <CardTitle className="text-base font-medium mb-1">
-                  {data.title || "Untitled"}
+                  {data.title || "제목 없음"}
                 </CardTitle>
                 <Badge
                   style={
@@ -39,7 +39,7 @@ const MobileView = (props: Props) => {
                   }
                   className="w-fit"
                 >
-                  {category?.name || "Uncategorized"}
+                  {category?.name || "미분류"}
                 </Badge>
               </div>
               <div className="flex flex-col items-end ml-auto">
@@ -47,7 +47,7 @@ const MobileView = (props: Props) => {
                   {formatCurrency(data.amount / 100, currency)}
                 </span>
                 <span className="text-xs mt-1">
-                  {format(data.date, "dd-MM-yyyy")}
+                  {format(data.date, "yyyy. M. d.")}
                 </span>
               </div>
               {actionsCell &&
@@ -60,7 +60,7 @@ const MobileView = (props: Props) => {
         })
       ) : (
         <div className="text-center text-muted-foreground py-8">
-          No results.
+          결과가 없어요.
         </div>
       )}
     </div>

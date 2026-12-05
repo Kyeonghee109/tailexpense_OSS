@@ -1,4 +1,4 @@
-import { format, subDays } from "date-fns";
+import { eachDayOfInterval, format, subDays } from "date-fns";
 import { useMemo, useState } from "react";
 import { Area, AreaChart, CartesianGrid, XAxis } from "recharts";
 
@@ -28,7 +28,7 @@ import { formatCurrency } from "~/utils/currency";
 
 const chartConfig = {
   amount: {
-    label: "Expense ",
+    label: "지출",
     color: "var(--chart-5)",
   },
 } satisfies ChartConfig;
@@ -51,27 +51,28 @@ const ExpenseStats = () => {
 
   const { data } = useExpenseStats(start.toISOString(), date);
 
-  // 같은 날 지출은 하루 합계로 묶는다
+  // 같은 날 지출은 하루 합계로 묶고, 지출 없는 날은 0으로 채워 기간 전체를 보여준다
   const report = useMemo(() => {
     const daily = new Map<string, number>();
     data?.expenses?.forEach((item) => {
       const day = format(new Date(item.date), "yyyy-MM-dd");
       daily.set(day, (daily.get(day) ?? 0) + item.amount / 100);
     });
-    return [...daily.entries()]
-      .sort(([a], [b]) => a.localeCompare(b))
-      .map(([day, amount]) => ({ date: `${day}T00:00:00`, amount }));
-  }, [data]);
+    return eachDayOfInterval({ start, end: new Date(date) }).map((d) => {
+      const day = format(d, "yyyy-MM-dd");
+      return { date: `${day}T00:00:00`, amount: daily.get(day) ?? 0 };
+    });
+  }, [data, start, date]);
 
   return (
     <Card>
       <CardHeader className="flex sm:items-center border-b py-5 sm:flex-row px-4 sm:px-5">
         <div className="grid flex-1 gap-1 text-left">
-          <CardTitle>Expense Overview</CardTitle>
+          <CardTitle>지출 추이</CardTitle>
           <CardDescription>
-            Total expense for the last {timeRange === "90d" && "3 months"}
-            {timeRange === "30d" && "30 days"}
-            {timeRange === "7d" && "7 days"}{" "}
+            최근 {timeRange === "90d" && "3개월"}
+            {timeRange === "30d" && "30일"}
+            {timeRange === "7d" && "7일"} 총 지출{" "}
             {` ${formatCurrency(
               data?.totalAmount ? data.totalAmount / 100 : 0,
               currency
@@ -81,19 +82,19 @@ const ExpenseStats = () => {
         <Select value={timeRange} onValueChange={setTimeRange as any}>
           <SelectTrigger
             className="w-[160px] rounded-lg sm:ml-auto"
-            aria-label="Select a value"
+            aria-label="기간 선택"
           >
-            <SelectValue placeholder="Last 3 months" />
+            <SelectValue placeholder="최근 3개월" />
           </SelectTrigger>
           <SelectContent className="rounded-xl">
             <SelectItem value="90d" className="rounded-lg">
-              Last 3 months
+              최근 3개월
             </SelectItem>
             <SelectItem value="30d" className="rounded-lg">
-              Last 30 days
+              최근 30일
             </SelectItem>
             <SelectItem value="7d" className="rounded-lg">
-              Last 7 days
+              최근 7일
             </SelectItem>
           </SelectContent>
         </Select>
@@ -127,7 +128,7 @@ const ExpenseStats = () => {
               minTickGap={32}
               tickFormatter={(value) => {
                 const date = new Date(value);
-                return date.toLocaleDateString("en-US", {
+                return date.toLocaleDateString("ko-KR", {
                   month: "short",
                   day: "numeric",
                 });
@@ -138,7 +139,7 @@ const ExpenseStats = () => {
               content={
                 <ChartTooltipContent
                   labelFormatter={(value) => {
-                    return new Date(value).toLocaleDateString("en-US", {
+                    return new Date(value).toLocaleDateString("ko-KR", {
                       month: "short",
                       day: "numeric",
                     });
@@ -150,7 +151,7 @@ const ExpenseStats = () => {
 
             <Area
               dataKey="amount"
-              type="natural"
+              type="monotone"
               fill="url(#fillAmount)"
               stroke="var(--color-amount)"
               stackId="a"

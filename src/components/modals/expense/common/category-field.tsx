@@ -7,17 +7,17 @@ const CategoryField = () => {
   return (
     <RHFComboField
       name="category"
-      placeholder="Select Category"
-      label="Category"
+      placeholder="카테고리 선택"
+      label="카테고리"
       options={[
-        { label: "None", value: "" },
+        { label: "없음", value: "" },
         ...(data?.map((category) => ({
           value: category._id,
           label: category.name,
         })) || []),
       ]}
-      queryPlaceholder="Search Categories"
-      emptyPlaceholder="No Categories Found"
+      queryPlaceholder="카테고리 검색"
+      emptyPlaceholder="카테고리가 없어요"
     />
   );
 };

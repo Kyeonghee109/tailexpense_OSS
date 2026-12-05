@@ -24,11 +24,11 @@ export const ExpenseDeleteModal = (props: Props) => {
     if (!data) return;
     trigger(data, {
       onSuccess: () => {
-        toast.success("Transaction deleted successfully");
+        toast.success("지출을 삭제했어요");
         onClose();
       },
       onError: () => {
-        toast.error("Failed to delete transaction");
+        toast.error("지출 삭제에 실패했어요");
       },
     });
   };
@@ -37,18 +37,17 @@ export const ExpenseDeleteModal = (props: Props) => {
     <AlertDialog open={!!data} onOpenChange={onClose}>
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+          <AlertDialogTitle>정말 삭제할까요?</AlertDialogTitle>
           <AlertDialogDescription>
-            This action cannot be undone. This will permanently delete your
-            selected transaction.
+            삭제하면 되돌릴 수 없어요. 선택한 지출이 영구적으로 삭제돼요.
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel disabled={isMutating} onClick={onClose}>
-            Cancel
+            취소
           </AlertDialogCancel>
           <AlertDialogAction disabled={isMutating} onClick={onConfirm}>
-            Confirm
+            삭제
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>

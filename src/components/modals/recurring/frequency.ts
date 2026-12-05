@@ -1,10 +1,10 @@
 import type { RecurringFrequency } from "~/types/expense";
 
 export const frequencyOptions: { label: string; value: RecurringFrequency }[] = [
-  { label: "Daily", value: "DAILY" },
-  { label: "Weekly", value: "WEEKLY" },
-  { label: "Monthly", value: "MONTHLY" },
-  { label: "Yearly", value: "YEARLY" },
+  { label: "매일", value: "DAILY" },
+  { label: "매주", value: "WEEKLY" },
+  { label: "매월", value: "MONTHLY" },
+  { label: "매년", value: "YEARLY" },
 ];
 
 export const frequencyLabel = (f: RecurringFrequency) =>

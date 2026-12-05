@@ -35,14 +35,14 @@ const getColumns = (props: Props): ColumnDef<DataType>[] => {
             (table.getIsSomePageRowsSelected() && "indeterminate")
           }
           onCheckedChange={(value) => table.toggleAllPageRowsSelected(!!value)}
-          aria-label="Select all"
+          aria-label="전체 선택"
         />
       ),
       cell: ({ row }) => (
         <Checkbox
           checked={row.getIsSelected()}
           onCheckedChange={(value) => row.toggleSelected(!!value)}
-          aria-label="Select row"
+          aria-label="행 선택"
         />
       ),
       enableSorting: false,
@@ -53,7 +53,7 @@ const getColumns = (props: Props): ColumnDef<DataType>[] => {
       header: ({ column }) => {
         return (
           <div className="flex items-center gap-2">
-            Title
+            내용
             <button
               className="hover:text-foreground"
               onClick={() => column.toggleSorting()}
@@ -70,7 +70,7 @@ const getColumns = (props: Props): ColumnDef<DataType>[] => {
         );
       },
       cell: ({ row }) => (
-        <div className="capitalize">{row.getValue("title") || "Untitled"}</div>
+        <div className="capitalize">{row.getValue("title") || "제목 없음"}</div>
       ),
     },
     {
@@ -78,7 +78,7 @@ const getColumns = (props: Props): ColumnDef<DataType>[] => {
       header: ({ column }) => {
         return (
           <div className="flex items-center gap-2">
-            Date
+            날짜
             <button
               className="hover:text-foreground"
               onClick={() => column.toggleSorting()}
@@ -95,12 +95,12 @@ const getColumns = (props: Props): ColumnDef<DataType>[] => {
         );
       },
       cell: ({ row }) => (
-        <div>{format(row.getValue("date"), "dd, MMM, yyyy")}</div>
+        <div>{format(row.getValue("date"), "yyyy. M. d.")}</div>
       ),
     },
     {
       accessorKey: "category",
-      header: "Category",
+      header: "카테고리",
       cell: ({ row }) => {
         const { category } = row.original;
 
@@ -115,14 +115,14 @@ const getColumns = (props: Props): ColumnDef<DataType>[] => {
                 : undefined
             }
           >
-            {category?.name || "Uncategorized"}
+            {category?.name || "미분류"}
           </Badge>
         );
       },
     },
     {
       accessorKey: "amount",
-      header: () => <div className="text-right">Amount</div>,
+      header: () => <div className="text-right">금액</div>,
       cell: ({ row }) => {
         const amount = parseFloat(row.getValue("amount"));
         return (
@@ -143,18 +143,18 @@ const getColumns = (props: Props): ColumnDef<DataType>[] => {
             contentProps={{ align: "end" }}
             trigger={
               <Button variant="ghost" size="icon" className="size-8">
-                <span className="sr-only">Open menu</span>
+                <span className="sr-only">메뉴 열기</span>
                 <MoreHorizontal className="max-md:hidden" />
                 <MoreVertical className="md:hidden" />
               </Button>
             }
             triggerProps={{ asChild: true }}
             options={[
-              { type: "Label", label: "Actions" },
+              { type: "Label", label: "작업" },
               { type: "Separator", label: "" },
               {
                 type: "Item",
-                label: "Update Details",
+                label: "수정",
                 props: {
                   onClick: () =>
                     onUpdate({
@@ -165,7 +165,7 @@ const getColumns = (props: Props): ColumnDef<DataType>[] => {
               },
               {
                 type: "Item",
-                label: "Delete",
+                label: "삭제",
                 props: {
                   onClick: () => onDelete(transaction._id),
                   variant: "destructive",

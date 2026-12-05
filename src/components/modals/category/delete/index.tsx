@@ -16,19 +16,19 @@ export const CategoryDeleteModal = (props: Props) => {
     if (!data) return;
     trigger(data, {
       onSuccess: () => {
-        toast.success("Category deleted successfully");
+        toast.success("카테고리를 삭제했어요");
         onClose();
       },
       onError: () => {
-        toast.error("Failed to delete category");
+        toast.error("카테고리 삭제에 실패했어요");
       },
     });
   };
 
   return (
     <ResponsiveModal
-      title="Are you absolutely sure?"
-      description="This action cannot be undone. This will permanently delete your selected category."
+      title="정말 삭제할까요?"
+      description="삭제하면 되돌릴 수 없어요. 선택한 카테고리가 영구적으로 삭제돼요."
       contentProps={{ className: "md:max-w-[425px]" }}
       open={!!data}
       onOpenChange={onClose}
@@ -39,10 +39,10 @@ export const CategoryDeleteModal = (props: Props) => {
           onClick={onConfirm}
           variant={"destructive"}
         >
-          Confirm
+          삭제
         </Button>
         <Button disabled={isMutating} onClick={onClose} variant={"secondary"}>
-          Cancel
+          취소
         </Button>
       </div>
     </ResponsiveModal>

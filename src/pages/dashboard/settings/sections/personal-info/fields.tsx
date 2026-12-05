@@ -13,12 +13,12 @@ const Fields = (props: Props) => {
   return (
     <>
       <div className="flex flex-col sm:flex-row sm:items-center gap-y-2 gap-x-2 mb-4 sm:mb-3">
-        <Label className="inline-block font-normal min-w-[110px]">Name: </Label>
+        <Label className="inline-block font-normal min-w-[110px]">이름: </Label>
         <RHFTextField name="name" className="flex-1" />
       </div>
       <div className="flex flex-col sm:flex-row sm:items-center gap-y-2 gap-x-2 mb-4 sm:mb-5">
         <Label className="inline-block font-normal min-w-[110px]">
-          Currency:{" "}
+          통화:{" "}
         </Label>
         <RHFComboField
           options={countries
@@ -30,19 +30,19 @@ const Fields = (props: Props) => {
             )
             .map((item) => ({ label: item, value: item }))}
           name="currency"
-          placeholder="Search Currency"
-          emptyPlaceholder="Currency not found"
-          queryPlaceholder="Search for currency"
+          placeholder="통화 선택"
+          emptyPlaceholder="통화를 찾을 수 없어요"
+          queryPlaceholder="통화 검색"
         />
       </div>
       <div className="flex flex-col sm:flex-row sm:items-center gap-y-2 gap-x-2 mb-4 sm:mb-5">
         <Label className="inline-block font-normal min-w-[110px]">
-          Age Group:{" "}
+          연령대:{" "}
         </Label>
         <div className="flex-1">
           <RHFSelectField
             name="ageGroup"
-            placeholder="Select your age group"
+            placeholder="연령대 선택"
             options={AGE_GROUP_OPTIONS.map((g) => ({
               label: g.label,
               value: g.code,

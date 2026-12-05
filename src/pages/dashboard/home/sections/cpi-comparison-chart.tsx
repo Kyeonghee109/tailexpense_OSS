@@ -1,18 +1,65 @@
 import { useEffect, useState } from "react";
-import {
-  Bar,
-  BarChart,
-  CartesianGrid,
-  Legend,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from "recharts";
+import { Bar, BarChart, CartesianGrid, Rectangle, XAxis, YAxis } from "recharts";
 import { fetchConsumerPriceIndex, type CpiCategoryData } from "~/api/kosis-api";
+import { Badge } from "~/components/ui/badge";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "~/components/ui/card";
+import {
+  type ChartConfig,
+  ChartContainer,
+  ChartLegend,
+  ChartLegendContent,
+  ChartTooltip,
+  ChartTooltipContent,
+} from "~/components/ui/chart";
+import { Skeleton } from "~/components/ui/skeleton";
 import { getCategories } from "~/db/services/category";
 import { getExpenses } from "~/db/services/expense";
+import { BUDGET_LEVEL_COLOR } from "~/utils/budget-alert";
+import { formatCurrency } from "~/utils/currency";
 import { resolveKosisCode } from "~/utils/cpi-category-mapping";
+
+const won = (v: number) =>
+  formatCurrency(v, "KRW", { maximumFractionDigits: 0 });
+const compact = (v: number) =>
+  formatCurrency(v, "KRW", { notation: "compact", maximumFractionDigits: 1 });
+
+// 대시보드 다른 그래프와 같은 테마 색 사용 (예산 사용 그래프의 주의·초과 색과 동일)
+const chartConfig = {
+  lastMonth: { label: "지난달 지출", color: "var(--chart-2)" },
+  inflationPart: { label: "물가 상승분", color: BUDGET_LEVEL_COLOR.warning },
+  overspendingPart: { label: "과소비", color: BUDGET_LEVEL_COLOR.danger },
+} satisfies ChartConfig;
+
+// 쌓인 막대 전체가 다른 그래프(radius 4)처럼 보이도록 맨 위 조각은 위쪽, 맨 아래 조각은 아래쪽 모서리를 둥글게
+const STACK_ORDER = ["lastMonth", "inflationPart", "overspendingPart"] as const;
+const R = 4;
+const roundedStack =
+  (key: (typeof STACK_ORDER)[number]) =>
+  (props: any) => {
+    if (!props.height) return <g />;
+    const row = props.payload as Record<string, number>;
+    const i = STACK_ORDER.indexOf(key);
+    const isTop = STACK_ORDER.slice(i + 1).every((k) => !row[k]);
+    const isBottom = STACK_ORDER.slice(0, i).every((k) => !row[k]);
+    const radius: [number, number, number, number] = [
+      isTop ? R : 0,
+      isTop ? R : 0,
+      isBottom ? R : 0,
+      isBottom ? R : 0,
+    ];
+    // 조각 경계가 틈처럼 보이지 않도록 위에 조각이 있으면 위로 1px 늘려 겹친다
+    return isTop ? (
+      <Rectangle {...props} radius={radius} />
+    ) : (
+      <Rectangle {...props} y={props.y - 1} height={props.height + 1} radius={radius} />
+    );
+  };
 
 interface ChartRow {
   category: string;
@@ -150,87 +197,118 @@ export function CpiComparisonChart({ selectedDate }: { selectedDate?: Date }) {
       .sort((a, b) => b.overspendingPart - a.overspendingPart)[0];
 
   return (
-    <div className="rounded-xl border bg-card p-5 shadow-sm space-y-4">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-        <div>
-          <h3 className="text-base font-semibold">물가 상승 탓 vs 내 순수 과소비 분석</h3>
-          <p className="text-xs text-muted-foreground">
-            지난달 지출에 통계청 누적 소비자물가 상승률을 반영한 적정선과 이번 달 실제 지출을 비교합니다.
-          </p>
+    <Card>
+      <CardHeader className="flex gap-2 sm:items-center border-b py-5 sm:flex-row px-4 sm:px-5">
+        <div className="grid flex-1 gap-1 text-left">
+          <CardTitle>물가 대비 지출 분석</CardTitle>
+          <CardDescription>
+            지난달 지출에 물가 상승률을 반영한 적정선과 이번 달 지출을 비교해요
+          </CardDescription>
         </div>
         {periodLabel && (
-          <span className="text-xs rounded-md bg-muted px-2.5 py-1 text-muted-foreground self-start">
-            출처: 통계청 KOSIS ({periodLabel} 기준)
-          </span>
+          <Badge variant="secondary" className="self-start sm:self-center">
+            {periodLabel} 물가 기준
+          </Badge>
         )}
-      </div>
+      </CardHeader>
 
-      {!loading && chartData.length > 0 && (
-        <div
-          className={`rounded-lg p-3 text-xs font-medium ${
-            worstCategory
-              ? "bg-red-500/10 text-red-600 border border-red-500/20"
-              : "bg-emerald-500/10 text-emerald-600 border border-emerald-500/20"
-          }`}
-        >
-          {worstCategory ? (
-            <>
-              🚨 <strong>[{worstCategory.category}]</strong> 항목에서 물가 상승분(
-              {worstCategory.inflationPart.toLocaleString()}원)을 제외하고도{" "}
-              <strong>{worstCategory.overspendingPart.toLocaleString()}원을 더 소비</strong>했습니다. 이번 주는 이 항목 지출을 줄여보세요!
-            </>
-          ) : (
-            <>
-              ✅ 모든 카테고리에서 물가 상승률 이내로 소비를 안정적으로 방어하고 있습니다!
-            </>
-          )}
-        </div>
-      )}
-
-      {loading ? (
-        <div className="h-64 flex items-center justify-center text-xs text-muted-foreground">
-          소비자물가지수와 내 지출 내역을 분석하는 중...
-        </div>
-      ) : chartData.length === 0 ? (
-        <div className="h-64 flex items-center justify-center text-xs text-muted-foreground">
-          비교할 지출 내역이 없습니다. 지출을 등록하면 물가 대비 분석 차트가 표시됩니다.
-        </div>
-      ) : (
-        <div className="h-72 w-full">
-          <ResponsiveContainer width="100%" height="100%">
-            <BarChart data={chartData} margin={{ top: 10, right: 16, left: 0, bottom: 5 }}>
-              <CartesianGrid strokeDasharray="3 3" opacity={0.25} />
-              <XAxis dataKey="category" tick={{ fontSize: 12 }} />
-              <YAxis tick={{ fontSize: 12 }} tickFormatter={(v) => `${Number(v).toLocaleString()}원`} />
-              <Tooltip
-                formatter={(value: any, name: any) => [`${Number(value).toLocaleString()}원`, String(name)]}
-                labelFormatter={(label) => {
-                  const item = chartData.find((d) => d.category === label);
-                  return item
-                    ? `${label} (연동 물가: ${item.cpiName} +${item.cpiRate}%)`
-                    : String(label);
-                }}
-              />
-              <Legend wrapperStyle={{ fontSize: "12px" }} />
-              <Bar dataKey="lastMonth" name="지난달 기본 지출" stackId="a" fill="#94a3b8" />
-              <Bar
-                dataKey="inflationPart"
-                name="물가 상승 탓 (불가피)"
-                stackId="a"
-                fill="#f59e0b"
-                minPointSize={4}
-              />
-              <Bar
-                dataKey="overspendingPart"
-                name="순수 과소비 (줄여야 할 금액)"
-                stackId="a"
-                fill="#ef4444"
-                radius={[4, 4, 0, 0]}
-              />
-            </BarChart>
-          </ResponsiveContainer>
-        </div>
-      )}
-    </div>
+      <CardContent className="pt-6 px-4 sm:px-5 space-y-4">
+        {loading ? (
+          <Skeleton className="h-64" />
+        ) : chartData.length === 0 ? (
+          <p className="py-16 text-center text-sm text-muted-foreground">
+            비교할 지출이 없어요. 지출을 등록하면 물가 대비 분석이 표시돼요.
+          </p>
+        ) : (
+          <>
+            <div
+              className={
+                worstCategory
+                  ? "rounded-lg border border-destructive/20 bg-destructive/10 p-3 text-sm font-medium text-destructive dark:text-red-400"
+                  : "rounded-lg border border-green-600/20 bg-green-600/10 p-3 text-sm font-medium text-green-700 dark:text-green-400"
+              }
+            >
+              {worstCategory ? (
+                <>
+                  🚨 <strong>[{worstCategory.category}]</strong> 항목에서 물가
+                  상승분({won(worstCategory.inflationPart)})을 빼고도{" "}
+                  <strong>{won(worstCategory.overspendingPart)}을 더 썼어요.</strong>{" "}
+                  이번 주는 이 항목 지출을 줄여보세요!
+                </>
+              ) : (
+                <>✅ 모든 항목이 물가 상승률 안에서 지출되고 있어요!</>
+              )}
+            </div>
+            <ChartContainer config={chartConfig} className="aspect-auto h-[280px] w-full">
+              <BarChart data={chartData} margin={{ top: 8, left: 0, right: 8 }}>
+                <CartesianGrid vertical={false} />
+                <XAxis
+                  dataKey="category"
+                  tickLine={false}
+                  axisLine={false}
+                  tickMargin={8}
+                  interval={0}
+                  fontSize={12}
+                />
+                <YAxis
+                  tickLine={false}
+                  axisLine={false}
+                  width={56}
+                  fontSize={11}
+                  tickFormatter={compact}
+                />
+                <ChartTooltip
+                  cursor={false}
+                  content={
+                    <ChartTooltipContent
+                      labelFormatter={(label) => {
+                        const item = chartData.find((d) => d.category === label);
+                        return item
+                          ? `${label} · ${item.cpiName} +${item.cpiRate}%`
+                          : String(label);
+                      }}
+                      formatter={(value, name) => (
+                        <span className="flex w-full justify-between gap-3">
+                          <span className="text-muted-foreground">
+                            {chartConfig[name as keyof typeof chartConfig]?.label}
+                          </span>
+                          <b>{won(Number(value))}</b>
+                        </span>
+                      )}
+                    />
+                  }
+                />
+                <ChartLegend content={<ChartLegendContent />} />
+                <Bar
+                  dataKey="lastMonth"
+                  stackId="a"
+                  fill="var(--color-lastMonth)"
+                  maxBarSize={64}
+                  shape={roundedStack("lastMonth")}
+                />
+                <Bar
+                  dataKey="inflationPart"
+                  stackId="a"
+                  fill="var(--color-inflationPart)"
+                  maxBarSize={64}
+                  shape={roundedStack("inflationPart")}
+                />
+                <Bar
+                  dataKey="overspendingPart"
+                  stackId="a"
+                  fill="var(--color-overspendingPart)"
+                  maxBarSize={64}
+                  shape={roundedStack("overspendingPart")}
+                />
+              </BarChart>
+            </ChartContainer>
+            <p className="text-xs text-muted-foreground border-t pt-4">
+              출처: 통계청 KOSIS 소비자물가지수. 이번 달 지출이 많은 상위 7개
+              카테고리를 보여줘요.
+            </p>
+          </>
+        )}
+      </CardContent>
+    </Card>
   );
 }

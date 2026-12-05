@@ -51,8 +51,8 @@ const MonthlyUsage = (props: Props) => {
 
   return (
     <div className="h-full flex flex-col">
-      <h3 className="text-sm uppercase mb-3 font-medium text-muted-foreground">
-        Monthly Usage
+      <h3 className="text-base font-semibold mb-3">
+        이번 달 카테고리별 지출
       </h3>
       <Card className="flex-1 flex flex-col justify-center">
         <CardContent className="p-0 relative">
@@ -96,7 +96,7 @@ const MonthlyUsage = (props: Props) => {
                             y={(viewBox.cy || 0) + 24}
                             className="fill-muted-foreground"
                           >
-                            Expenses
+                            지출
                           </tspan>
                         </text>
                       );
@@ -110,7 +110,7 @@ const MonthlyUsage = (props: Props) => {
             <div className="absolute top-0 left-0 flex flex-col items-center justify-center w-full h-full">
               <LucideBox className="text-muted-foreground mb-3" />
               <p className="text-muted-foreground text-sm">
-                Nothing to show yet
+                아직 표시할 내용이 없어요
               </p>
             </div>
           )}

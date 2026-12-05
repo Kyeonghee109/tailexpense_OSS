@@ -42,12 +42,12 @@ export const BudgetUpdateModal = (props: Props) => {
       },
       {
         onSuccess: () => {
-          toast.success("Budget updated!");
+          toast.success("예산을 수정했어요");
           reset();
           onClose();
         },
         onError: () => {
-          toast.error("Budget update failed");
+          toast.error("예산 수정에 실패했어요");
         },
       }
     );
@@ -60,7 +60,7 @@ export const BudgetUpdateModal = (props: Props) => {
 
   return (
     <ResponsiveModal
-      title="Update Budget"
+      title="예산 수정"
       description=""
       contentProps={{ className: "md:max-w-[425px]" }}
       open={!!data}
@@ -75,7 +75,7 @@ export const BudgetUpdateModal = (props: Props) => {
               type="submit"
               disabled={isMutating}
             >
-              Update
+              수정
             </Button>
           </div>
         </form>

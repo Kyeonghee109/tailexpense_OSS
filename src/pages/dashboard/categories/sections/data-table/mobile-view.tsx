@@ -21,7 +21,7 @@ const MobileView = (props: Props) => {
             <Card key={row.id} className="p-4 flex gap-3 items-center">
               <div className="flex flex-col">
                 <CardTitle className="text-sm font-medium mb-2">
-                  {data.name || "Untitled"}
+                  {data.name || "제목 없음"}
                 </CardTitle>
                 <Badge
                   style={{
@@ -44,7 +44,7 @@ const MobileView = (props: Props) => {
         })
       ) : (
         <div className="text-center text-muted-foreground py-8">
-          No results.
+          결과가 없어요.
         </div>
       )}
     </div>

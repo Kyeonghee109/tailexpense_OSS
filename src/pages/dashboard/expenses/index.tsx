@@ -7,12 +7,12 @@ type Props = {};
 const DashboardExpensesPage = (props: Props) => {
   return (
     <>
-      <title>Expenses - TailExpenese</title>
+      <title>지출 - TailExpense</title>
       <Header
-        title="Expenses"
+        title="지출"
         links={[
-          { title: "Home", href: paths.dashboard.root },
-          { title: "Expenses", href: paths.dashboard.expenses },
+          { title: "홈", href: paths.dashboard.root },
+          { title: "지출", href: paths.dashboard.expenses },
         ]}
       />
       <DataTableSection />

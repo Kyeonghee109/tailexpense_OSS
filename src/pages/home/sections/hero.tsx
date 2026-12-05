@@ -81,15 +81,14 @@ const HeroSection = (props: Props) => {
               Tailexpense
             </h1>
             <p className="mx-auto max-w-[700px] text-gray-600 dark:text-gray-300 text-lg md:text-xl lg:text-2xl">
-              Take control of your spending with our intuitive personal expense
-              tracker. Monitor your expenses, set budgets, and gain insights
-              into your spending habits to achieve your financial goals.
+              예산을 넘기기 전에 알려주는 가계부. 지출을 기록하고 예산을
+              세우고, 물가와 또래 평균에 비춰 내 소비 습관을 확인하세요.
             </p>
           </div>
 
           <div className="flex flex-col gap-4 min-[400px]:flex-row">
             <Button size="lg" asChild>
-              <Link to={paths.dashboard.root}>Get Started</Link>
+              <Link to={paths.dashboard.root}>시작하기</Link>
             </Button>
             <Button variant="secondary" size="lg" className="border" asChild>
               <Link to={paths.github} target="_blank">
@@ -101,21 +100,21 @@ const HeroSection = (props: Props) => {
           <div className="flex items-center gap-8 mt-8 text-sm text-gray-500 dark:text-gray-400">
             <div className="flex items-center gap-2">
               <div className="w-2 h-2 bg-green-500 dark:bg-green-400 rounded-full animate-pulse"></div>
-              <span>Track every expense</span>
+              <span>모든 지출 기록</span>
             </div>
             <div className="flex items-center gap-2">
               <div
                 className="w-2 h-2 bg-green-500 dark:bg-green-400 rounded-full animate-pulse"
                 style={{ animationDelay: "0.5s" }}
               ></div>
-              <span>Smart categorization</span>
+              <span>카테고리별 분석</span>
             </div>
             <div className="flex items-center gap-2">
               <div
                 className="w-2 h-2 bg-green-500 dark:bg-green-400 rounded-full animate-pulse"
                 style={{ animationDelay: "1s" }}
               ></div>
-              <span>Budget insights</span>
+              <span>예산 알림</span>
             </div>
           </div>
         </div>

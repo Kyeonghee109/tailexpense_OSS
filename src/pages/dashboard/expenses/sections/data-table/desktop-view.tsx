@@ -56,7 +56,7 @@ const DesktopView = (props: Props) => {
               colSpan={table.getAllColumns().length}
               className="h-24 text-center"
             >
-              No results.
+              결과가 없어요.
             </TableCell>
           </TableRow>
         )}

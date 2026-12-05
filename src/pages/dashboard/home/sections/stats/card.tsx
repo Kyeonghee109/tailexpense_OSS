@@ -15,7 +15,7 @@ const StatCard = (props: Props) => {
   return (
     <Card>
       <CardHeader className="p-4">
-        <span className="uppercase text-sm text-muted-foreground font-semibold">
+        <span className="text-sm text-muted-foreground font-medium">
           {title}
         </span>
         <h1 className="text-2xl font-bold">
@@ -26,7 +26,7 @@ const StatCard = (props: Props) => {
         <div className="flex items-center gap-2">
           <Badge variant={"outline"}>{increment.toFixed(2)}%</Badge>
           <span className="text-muted-foreground text-sm">
-            than a month ago
+            지난달 대비
           </span>
         </div>
       </CardContent>

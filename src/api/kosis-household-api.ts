@@ -19,12 +19,12 @@ type AgeGroupDef = {
 };
 
 export const AGE_GROUPS: AgeGroupDef[] = [
-  { code: "Y20", label: "20s", source: "finance", kosisCode: "021" },
-  { code: "Y30", label: "30s", source: "finance", kosisCode: "022" },
-  { code: "G2", label: "40s", source: "household", kosisCode: "G2" },
-  { code: "G3", label: "50s", source: "household", kosisCode: "G3" },
-  { code: "G9", label: "60s", source: "household", kosisCode: "G9" },
-  { code: "G8", label: "70+", source: "household", kosisCode: "G8" },
+  { code: "Y20", label: "20대", source: "finance", kosisCode: "021" },
+  { code: "Y30", label: "30대", source: "finance", kosisCode: "022" },
+  { code: "G2", label: "40대", source: "household", kosisCode: "G2" },
+  { code: "G3", label: "50대", source: "household", kosisCode: "G3" },
+  { code: "G9", label: "60대", source: "household", kosisCode: "G9" },
+  { code: "G8", label: "70대 이상", source: "household", kosisCode: "G8" },
 ];
 
 export const AGE_GROUP_OPTIONS = AGE_GROUPS;
@@ -40,29 +40,29 @@ export const ageGroupLabel = (code: string | null | undefined) =>
  * A~L 과 같은 순서라서, 카테고리 ↔ KOSIS 매핑 하나로 두 통계를 모두 쓸 수 있다.
  */
 export const SPENDING_CATEGORIES = [
-  { index: 1, code: "H", cpiCode: "A", name: "Food & Beverages" },
-  { index: 2, code: "J", cpiCode: "B", name: "Alcohol & Tobacco" },
-  { index: 3, code: "K", cpiCode: "C", name: "Clothing & Footwear" },
-  { index: 4, code: "L", cpiCode: "D", name: "Housing & Utilities" },
-  { index: 5, code: "M", cpiCode: "E", name: "Household Goods" },
-  { index: 6, code: "N", cpiCode: "F", name: "Health" },
-  { index: 7, code: "O", cpiCode: "G", name: "Transport" },
-  { index: 8, code: "P", cpiCode: "H", name: "Communication" },
-  { index: 9, code: "Q", cpiCode: "I", name: "Recreation & Culture" },
-  { index: 10, code: "S", cpiCode: "J", name: "Education" },
-  { index: 11, code: "T", cpiCode: "K", name: "Dining & Lodging" },
-  { index: 12, code: "U", cpiCode: "L", name: "Other Goods & Services" },
+  { index: 1, code: "H", cpiCode: "A", name: "식료품·비주류음료" },
+  { index: 2, code: "J", cpiCode: "B", name: "주류·담배" },
+  { index: 3, code: "K", cpiCode: "C", name: "의류·신발" },
+  { index: 4, code: "L", cpiCode: "D", name: "주거·수도·광열" },
+  { index: 5, code: "M", cpiCode: "E", name: "가정용품·가사서비스" },
+  { index: 6, code: "N", cpiCode: "F", name: "보건" },
+  { index: 7, code: "O", cpiCode: "G", name: "교통" },
+  { index: 8, code: "P", cpiCode: "H", name: "통신" },
+  { index: 9, code: "Q", cpiCode: "I", name: "오락·문화" },
+  { index: 10, code: "S", cpiCode: "J", name: "교육" },
+  { index: 11, code: "T", cpiCode: "K", name: "음식·숙박" },
+  { index: 12, code: "U", cpiCode: "L", name: "기타 상품·서비스" },
 ] as const;
 
 /** 가계금융복지조사 7개 비목 → 12대 분류(index) 대응 */
 const FINANCE_CATEGORIES = [
-  { code: "10", name: "Food", spendingIndexes: [1, 11] }, // 외식비 포함
-  { code: "20", name: "Housing", spendingIndexes: [4] },
-  { code: "30", name: "Education", spendingIndexes: [10] },
-  { code: "40", name: "Medical", spendingIndexes: [6] },
-  { code: "50", name: "Transport", spendingIndexes: [7] },
-  { code: "60", name: "Communication", spendingIndexes: [8] },
-  { code: "70", name: "Other", spendingIndexes: [2, 3, 5, 9, 12] },
+  { code: "10", name: "식료품(외식 포함)", spendingIndexes: [1, 11] }, // 외식비 포함
+  { code: "20", name: "주거", spendingIndexes: [4] },
+  { code: "30", name: "교육", spendingIndexes: [10] },
+  { code: "40", name: "의료", spendingIndexes: [6] },
+  { code: "50", name: "교통", spendingIndexes: [7] },
+  { code: "60", name: "통신", spendingIndexes: [8] },
+  { code: "70", name: "기타", spendingIndexes: [2, 3, 5, 9, 12] },
 ];
 
 export interface ComparisonCategory {
@@ -85,7 +85,7 @@ export interface AgeComparisonData {
   group: GroupSpending;
   overall: GroupSpending; // 같은 조사의 전체 평균
   sourceName: string;
-  basisLabel: string; // "Q3 2026" | "2025 annual"
+  basisLabel: string; // "2026년 3분기" | "2025년 연간"
   updatedAt: string | null; // 통계청 최종 갱신일
 }
 
@@ -105,11 +105,11 @@ async function fetchKosis(params: Record<string, string>) {
     `/kosis-api/openapi/Param/statisticsParameterData.do?${query.toString()}`
   );
   if (!response.ok) {
-    throw new Error(`KOSIS API request failed (HTTP ${response.status})`);
+    throw new Error(`KOSIS API 호출 실패 (HTTP ${response.status})`);
   }
   const rows: Record<string, string>[] = await response.json();
   if (!Array.isArray(rows) || rows.length === 0) {
-    throw new Error("Invalid KOSIS API key or parameters.");
+    throw new Error("KOSIS API 인증키 또는 파라미터 오류예요.");
   }
   return rows;
 }
@@ -147,7 +147,7 @@ async function fetchFromHouseholdSurvey(
 
   const build = (code: string): GroupSpending => {
     const v = table.get(code);
-    if (!v) throw new Error("No statistics for this age group.");
+    if (!v) throw new Error("이 연령대의 통계가 없어요.");
     const size = v.get(SIZE) || 1;
     return {
       householdSize: size,
@@ -165,8 +165,8 @@ async function fetchFromHouseholdSurvey(
   return {
     group: build(ageCode),
     overall: build("G0"),
-    sourceName: "Household Income and Expenditure Survey (nationwide, 1+ person households)",
-    basisLabel: `Q${Number(period.slice(4))} ${period.slice(0, 4)}`,
+    sourceName: "가계동향조사 (전국, 1인 이상 가구)",
+    basisLabel: `${period.slice(0, 4)}년 ${Number(period.slice(4))}분기`,
     updatedAt: rows[0].LST_CHN_DE ?? null,
   };
 }
@@ -207,7 +207,7 @@ async function fetchFromFinanceSurvey(
 
   const build = (code: string): GroupSpending => {
     const v = spend.get(code);
-    if (!v) throw new Error("No statistics for this age group.");
+    if (!v) throw new Error("이 연령대의 통계가 없어요.");
     const size = sizes.get(sizeAgeCode[code]) || 1;
     return {
       householdSize: size,
@@ -226,8 +226,8 @@ async function fetchFromFinanceSurvey(
   return {
     group: build(ageCode),
     overall: build("000"),
-    sourceName: "Survey of Household Finances and Living Conditions (annual spending converted to monthly)",
-    basisLabel: `${spendingYear} annual`,
+    sourceName: "가계금융복지조사 (연간 지출을 월 단위로 환산)",
+    basisLabel: `${spendingYear}년 연간`,
     updatedAt: spendRows[0].LST_CHN_DE ?? null,
   };
 }
@@ -236,7 +236,7 @@ export async function fetchAgeComparison(
   ageCode: string
 ): Promise<AgeComparisonData> {
   const def = findAgeGroup(ageCode);
-  if (!def) throw new Error("Unknown age group.");
+  if (!def) throw new Error("알 수 없는 연령대예요.");
 
   const data =
     def.source === "finance"

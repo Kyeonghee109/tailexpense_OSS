@@ -22,15 +22,15 @@ const Schema = z
     title: z.string().default("").optional(),
     amount: z
       .number()
-      .int("Amount must be an integer")
-      .nonnegative("Amount must be a non-negative value"),
+      .int("금액은 정수로 입력해 주세요")
+      .nonnegative("금액은 0 이상이어야 해요"),
     category: z.string().nullable().default(null),
     frequency: z.enum(["DAILY", "WEEKLY", "MONTHLY", "YEARLY"]),
-    nextDate: z.date({ message: "Invalid date format" }),
+    nextDate: z.date({ message: "올바른 날짜를 선택해 주세요" }),
     endDate: z.date().nullable().optional(),
   })
   .refine((v) => !v.endDate || v.endDate >= v.nextDate, {
-    message: "End date must be on or after the next date",
+    message: "종료일은 다음 기록일과 같거나 이후여야 해요",
     path: ["endDate"],
   });
 
@@ -96,41 +96,41 @@ export const RecurringUpdateModal = ({ data, onClose }: Props) => {
         onSuccess: () => {
           toast.success(
             reactivate
-              ? "Recurring transaction updated and resumed!"
-              : "Recurring transaction updated!"
+              ? "반복 지출을 수정하고 다시 시작했어요"
+              : "반복 지출을 수정했어요"
           );
           onClose();
         },
-        onError: () => toast.error("Recurring transaction update failed"),
+        onError: () => toast.error("반복 지출 수정에 실패했어요"),
       }
     );
   };
 
   return (
     <ResponsiveModal
-      title="Update Recurring Transaction"
-      description="Changes apply to upcoming transactions only. Ones already added stay as they are."
+      title="반복 지출 수정"
+      description="앞으로 기록될 지출에만 적용돼요. 이미 기록된 지출은 그대로예요."
       contentProps={{ className: "md:max-w-[425px]" }}
       open={!!data}
       onOpenChange={() => onClose()}
       footer={
         <Button type="submit" form="recurring-update-form" disabled={isMutating}>
-          Update
+          수정
         </Button>
       }
     >
       <Form {...formOptions}>
         <form id="recurring-update-form" onSubmit={handleSubmit(onSubmit)}>
           <div className="mb-10 space-y-3">
-            <RHFTextField name="title" label="Title" />
-            <RHFNumberField name="amount" label="Amount" />
+            <RHFTextField name="title" label="내용" />
+            <RHFNumberField name="amount" label="금액" />
             <CategoryField />
-            <RHFSelectField name="frequency" label="Repeat" options={frequencyOptions} />
-            <RHFDateField name="nextDate" label="Next Date" />
+            <RHFSelectField name="frequency" label="반복 주기" options={frequencyOptions} />
+            <RHFDateField name="nextDate" label="다음 기록일" />
             <RHFDateField
               name="endDate"
-              label="End Date (optional)"
-              description="Leave empty to repeat indefinitely."
+              label="종료일 (선택)"
+              description="비워두면 계속 반복돼요."
             />
           </div>
         </form>

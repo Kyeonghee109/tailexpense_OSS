@@ -11,24 +11,24 @@ const StatsSection = (_props: Props) => {
 
   return (
     <div className="mb-10 w-full">
-      <h3 className="text-sm uppercase mb-3 font-medium text-muted-foreground">
-        Stats
+      <h3 className="text-base font-semibold mb-3">
+        요약
       </h3>
       <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
         {!!data ? (
           <>
             <StatCard
-              title="budget"
+              title="예산"
               amount={data.budget}
               increment={data.budgetIncrease}
             />
             <StatCard
-              title="balance"
+              title="잔액"
               amount={data.balance}
               increment={data.balanceIncrease}
             />
             <StatCard
-              title="expenses"
+              title="지출"
               amount={data.expenses}
               increment={data.expenseIncrease}
             />

@@ -1,4 +1,5 @@
 import { format } from "date-fns";
+import { ko } from "date-fns/locale";
 import { CalendarIcon } from "lucide-react";
 import { useState } from "react";
 import { useFormContext } from "react-hook-form";
@@ -48,9 +49,9 @@ export const RHFDateField = (props: Props) => {
                   )}
                 >
                   {field.value ? (
-                    format(field.value, "MMMM d, yyyy h:mm a")
+                    format(field.value, "yyyy년 M월 d일 a h:mm", { locale: ko })
                   ) : (
-                    <span>Pick a date</span>
+                    <span>날짜 선택</span>
                   )}
                   <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
                 </Button>
