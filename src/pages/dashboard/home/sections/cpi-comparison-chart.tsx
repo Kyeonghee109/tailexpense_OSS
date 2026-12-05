@@ -44,7 +44,15 @@ const roundedTop =
     const row = props.payload as Record<string, number>;
     const above = STACK_ORDER.slice(STACK_ORDER.indexOf(key) + 1);
     const isTop = above.every((k) => !row[k]);
-    return <Rectangle {...props} radius={isTop ? [4, 4, 0, 0] : 0} />;
+    // 조각 사이 경계가 반투명하게 그려져 틈처럼 보이지 않도록 같은 색 테두리로 메운다
+    return (
+      <Rectangle
+        {...props}
+        radius={isTop ? [4, 4, 0, 0] : 0}
+        stroke={props.fill}
+        strokeWidth={isTop ? 0 : 1}
+      />
+    );
   };
 
 interface ChartRow {
