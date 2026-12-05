@@ -277,21 +277,21 @@ export function CpiComparisonChart({ selectedDate }: { selectedDate?: Date }) {
                   dataKey="lastMonth"
                   stackId="a"
                   fill="var(--color-lastMonth)"
-                  maxBarSize={36}
+                  maxBarSize={64}
                   shape={roundedTop("lastMonth")}
                 />
                 <Bar
                   dataKey="inflationPart"
                   stackId="a"
                   fill="var(--color-inflationPart)"
-                  maxBarSize={36}
+                  maxBarSize={64}
                   shape={roundedTop("inflationPart")}
                 />
                 <Bar
                   dataKey="overspendingPart"
                   stackId="a"
                   fill="var(--color-overspendingPart)"
-                  maxBarSize={36}
+                  maxBarSize={64}
                   shape={roundedTop("overspendingPart")}
                 />
               </BarChart>
