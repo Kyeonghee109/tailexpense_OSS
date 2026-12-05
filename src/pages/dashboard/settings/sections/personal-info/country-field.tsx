@@ -40,14 +40,14 @@ const CountryField = () => {
               {selectedCountry.name}
             </>
           ) : (
-            "Select Country..."
+            "국가 선택..."
           )}
           <ChevronsUpDown className="opacity-50" />
         </Button>
       </PopoverTrigger>
       <PopoverContent className="max-w-[400px] w-full p-0">
         <Command>
-          <CommandInput placeholder="Search Country..." />
+          <CommandInput placeholder="국가 검색..." />
           <CommandList>
             <CommandEmpty>No country found.</CommandEmpty>
             <CommandGroup>

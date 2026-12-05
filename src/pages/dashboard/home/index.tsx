@@ -14,8 +14,8 @@ type Props = {};
 const DashboardHomePage = (props: Props) => {
   return (
     <>
-      <title>Dashboard - TailExpenese</title>
-      <Header title="Dashboard" links={[{ title: "Home" }]} />
+      <title>대시보드 - TailExpense</title>
+      <Header title="대시보드" links={[{ title: "홈" }]} />
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-8 w-full">
         <div className="xl:col-span-8 2xl:col-span-9">
           <StatsSection />

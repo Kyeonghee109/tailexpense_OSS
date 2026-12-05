@@ -42,12 +42,12 @@ export const CategoryUpdateModal = (props: Props) => {
       },
       {
         onSuccess: () => {
-          toast.success("Category updated!");
+          toast.success("카테고리를 수정했어요");
           reset();
           onClose();
         },
         onError: () => {
-          toast.error("Category update failed");
+          toast.error("카테고리 수정에 실패했어요");
         },
       }
     );
@@ -60,7 +60,7 @@ export const CategoryUpdateModal = (props: Props) => {
 
   return (
     <ResponsiveModal
-      title="Update Category"
+      title="카테고리 수정"
       description=""
       contentProps={{ className: "md:max-w-[425px]" }}
       open={!!data}
@@ -75,7 +75,7 @@ export const CategoryUpdateModal = (props: Props) => {
               type="submit"
               disabled={isMutating}
             >
-              Update
+              수정
             </Button>
           </div>
         </form>

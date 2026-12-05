@@ -41,7 +41,7 @@ export const ExpenseCreateModal = () => {
     const { isRecurring, frequency, endDate, ...expense } = values;
     const newAmountScaled = expense.amount * 100;
 
-    const onError = () => toast.error("Transaction creation failed");
+    const onError = () => toast.error("지출 등록에 실패했어요");
 
     if (isRecurring) {
       await addRecurring(
@@ -56,7 +56,7 @@ export const ExpenseCreateModal = () => {
         {
           onSuccess: async () => {
             // budget check runs in the scheduler for the expenses it adds
-            toast.success("Recurring transaction created!");
+            toast.success("반복 지출을 등록했어요");
             reset(defaultValues);
             setModal(false);
           },
@@ -74,7 +74,7 @@ export const ExpenseCreateModal = () => {
       },
       {
         onSuccess: async () => {
-          toast.success("Transaction created!");
+          toast.success("지출을 등록했어요");
 
           await checkBudgetThreshold(expense.date);
 
@@ -89,11 +89,11 @@ export const ExpenseCreateModal = () => {
   return (
     <>
       <Button variant="secondary" onClick={() => setModal(true)}>
-        Add New
+        새로 추가
       </Button>
       <ResponsiveModal
-        title="New Transaction"
-        description="Complete the form to create a new transaction."
+        title="새 지출"
+        description="내용을 입력해 새 지출을 등록하세요."
         contentProps={{ className: "md:max-w-[425px]" }}
         open={modal}
         onOpenChange={setModal}
@@ -104,7 +104,7 @@ export const ExpenseCreateModal = () => {
             <CpiBanner currentAmount={Number(currentAmount) || 0} targetDate={currentDate} />  
             <DialogFooter>
               <Button type="submit" disabled={isMutating}>
-                Create
+                등록
               </Button>
             </DialogFooter>
           </form>

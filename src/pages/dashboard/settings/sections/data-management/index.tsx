@@ -15,12 +15,12 @@ const DataManagementSection = (_props: Props) => {
     <Card className="max-w-xl w-full shadow-none">
       <CardHeader>
         {/* <CardTitle>Personal Info</CardTitle> */}
-        <CardDescription>Data Management</CardDescription>
+        <CardDescription>데이터 관리</CardDescription>
       </CardHeader>
       <CardContent>
         <div className="flex flex-col sm:flex-row sm:items-center gap-2 mb-4 sm:mb-3">
           <Label className="inline-block font-normal min-w-[110px]">
-            Export Data As:{" "}
+            데이터 내보내기:{" "}
           </Label>
           <div className="flex flex-1 gap-2">
             <Button variant={"outline"} size={"sm"} className="flex-1">
@@ -36,7 +36,7 @@ const DataManagementSection = (_props: Props) => {
         </div>
         <div className="flex flex-col sm:flex-row sm:items-center gap-2 mb-4 sm:mb-3">
           <Label className="inline-block font-normal min-w-[110px]">
-            Import Data:{" "}
+            데이터 가져오기:{" "}
           </Label>
           <Input type="file" />
         </div>

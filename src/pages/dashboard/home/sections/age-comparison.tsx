@@ -40,13 +40,13 @@ const compact = (v: number) =>
   formatCurrency(v, "KRW", { notation: "compact", maximumFractionDigits: 1 });
 
 const totalConfig = {
-  amount: { label: "Monthly spending (per person)", color: "var(--chart-1)" },
+  amount: { label: "월 지출 (1인당)", color: "var(--chart-1)" },
 } satisfies ChartConfig;
 
 const categoryConfig = {
-  me: { label: "Me (this month)", color: "var(--chart-2)" },
-  mine: { label: "My age group", color: "var(--chart-1)" },
-  all: { label: "All ages", color: "var(--chart-4)" },
+  me: { label: "나 (이번 달)", color: "var(--chart-2)" },
+  mine: { label: "내 연령대", color: "var(--chart-1)" },
+  all: { label: "전체 평균", color: "var(--chart-4)" },
 } satisfies ChartConfig;
 
 const AgeComparison = () => {
@@ -87,9 +87,9 @@ const AgeComparison = () => {
   const totalData = useMemo(() => {
     if (!group || !overall) return [];
     return [
-      { name: "Me (this month)", amount: Math.round(myTotal) },
-      { name: groupName ? `Avg. ${groupName}` : "My age group", amount: Math.round(group.totalPerPerson) },
-      { name: "All ages", amount: Math.round(overall.totalPerPerson) },
+      { name: "나 (이번 달)", amount: Math.round(myTotal) },
+      { name: groupName ? `${groupName} 평균` : "내 연령대", amount: Math.round(group.totalPerPerson) },
+      { name: "전체 평균", amount: Math.round(overall.totalPerPerson) },
     ];
   }, [group, overall, myTotal, groupName]);
 
@@ -116,11 +116,11 @@ const AgeComparison = () => {
       <Card>
         <CardHeader className="flex gap-2 sm:items-center border-b py-5 sm:flex-row px-4 sm:px-5">
           <div className="grid flex-1 gap-1 text-left">
-            <CardTitle>Peer Comparison</CardTitle>
+            <CardTitle>또래 지출 비교</CardTitle>
             <CardDescription>
               {groupName
-                ? `Your monthly spending vs. people in their ${groupName}`
-                : "Average monthly spending by age group"}
+                ? `내 월 지출과 ${groupName} 평균 비교`
+                : "연령대별 월평균 지출"}
             </CardDescription>
           </div>
           {stats && (
@@ -135,16 +135,16 @@ const AgeComparison = () => {
 
           {error && (
             <p className="text-sm text-destructive">
-              Couldn’t load statistics. Please try again later.
+              통계를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.
             </p>
           )}
 
           {!groupName && (
             <div className="flex flex-col items-center gap-3 py-6 text-center text-sm text-muted-foreground">
               <Users />
-              <p>Set your age group in Settings to compare your spending with your peers.</p>
+              <p>설정에서 연령대를 선택하면 또래와 지출을 비교할 수 있어요.</p>
               <Button asChild size="sm" variant="secondary">
-                <Link to={paths.dashboard.settings}>Set age group</Link>
+                <Link to={paths.dashboard.settings}>연령대 설정하기</Link>
               </Button>
             </div>
           )}
@@ -153,20 +153,18 @@ const AgeComparison = () => {
             <>
               {currency !== "KRW" && (
                 <p className="text-xs text-amber-600 dark:text-amber-400">
-                  Statistics are in Korean won (KRW). Your currency is{" "}
-                  {currency ?? "not set"}, so your amounts are compared without
-                  conversion.
+                  통계는 원화(KRW) 기준이에요. 내 통화가{" "}
+                  {currency ?? "설정되지 않아"} 환산 없이 그대로 비교해요.
                 </p>
               )}
 
               <div>
                 <p className="text-sm mb-2">
-                  You spent{" "}
+                  이번 달 지출은{" "}
                   <span className="font-semibold">{won(myTotal)}</span>
                   {diffRate !== null && (
                     <>
-                      {" "}
-                      this month,{" "}
+                      이고, {groupName} 평균보다{" "}
                       <span
                         className={
                           diffRate > 0
@@ -175,15 +173,13 @@ const AgeComparison = () => {
                         }
                       >
                         {Math.abs(diffRate).toFixed(0)}%{" "}
-                        {diffRate > 0 ? "more" : "less"}
-                      </span>{" "}
-                      than the average for your {groupName}
+                        {diffRate > 0 ? "많아요" : "적어요"}
+                      </span>
                     </>
                   )}
                   {myTotal === 0 && (
                     <span className="text-muted-foreground">
-                      {" "}
-                      this month. No expenses recorded yet.
+                      이에요. 아직 기록된 지출이 없어요.
                     </span>
                   )}
                 </p>
@@ -224,7 +220,7 @@ const AgeComparison = () => {
 
               <div>
                 <p className="text-sm mb-2">
-                  Monthly spending by category (you vs. {groupName} vs. all ages, per person)
+                  항목별 1인당 월 지출 (나 vs {groupName} 평균 vs 전체 평균)
                 </p>
                 <ChartContainer
                   config={categoryConfig}
@@ -274,9 +270,8 @@ const AgeComparison = () => {
                 </ChartContainer>
                 {unmapped > 0 && (
                   <p className="text-xs text-muted-foreground">
-                    {won(unmapped)} of your spending this month is in categories
-                    that couldn’t be matched to a statistics category, so it isn’t
-                    shown above.
+                    이번 달 지출 중 {won(unmapped)}은 통계 항목과 연결되지 않은
+                    카테고리라 위 그래프에서 빠졌어요.
                   </p>
                 )}
               </div>
@@ -284,10 +279,10 @@ const AgeComparison = () => {
           )}
           {stats && (
             <p className="text-xs text-muted-foreground border-t pt-4">
-              Source: Statistics Korea, {stats.sourceName}. Household spending
-              is divided by average household size to get a per-person amount.
+              출처: 통계청 {stats.sourceName}. 가구당 지출을 평균 가구원 수로
+              나눠 1인당 금액으로 비교해요.
               {stats.updatedAt &&
-                ` Last updated ${format(stats.updatedAt, "MMM d, yyyy")}.`}
+                ` 최종 갱신 ${format(stats.updatedAt, "yyyy. M. d.")}`}
             </p>
           )}
         </CardContent>

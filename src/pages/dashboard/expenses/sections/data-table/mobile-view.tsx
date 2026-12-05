@@ -47,7 +47,7 @@ const MobileView = (props: Props) => {
                   {formatCurrency(data.amount / 100, currency)}
                 </span>
                 <span className="text-xs mt-1">
-                  {format(data.date, "dd-MM-yyyy")}
+                  {format(data.date, "yyyy. M. d.")}
                 </span>
               </div>
               {actionsCell &&
@@ -60,7 +60,7 @@ const MobileView = (props: Props) => {
         })
       ) : (
         <div className="text-center text-muted-foreground py-8">
-          No results.
+          결과가 없어요.
         </div>
       )}
     </div>

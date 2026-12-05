@@ -10,10 +10,10 @@ type Props = {};
 const Fields = (_props: Props) => {
   return (
     <div className="mb-10 space-y-3">
-      <RHFTextField name="title" label="Title" />
-      <RHFNumberField name="amount" label="Amount" />
+      <RHFTextField name="title" label="내용" />
+      <RHFNumberField name="amount" label="금액" />
       <CategoryField />
-      <RHFDateField name="date" label="Date" />
+      <RHFDateField name="date" label="날짜" />
     </div>
   );
 };

@@ -28,17 +28,17 @@ export async function fetchConsumerPriceIndex(): Promise<CpiCategoryData[]> {
 
   const response = await fetch(`/kosis-api/openapi/Param/statisticsParameterData.do?${params.toString()}`);
   if (!response.ok) {
-    throw new Error(`KOSIS API request failed (HTTP ${response.status})`);
+    throw new Error(`KOSIS API 호출 실패 (HTTP ${response.status})`);
   }
 
   const rawData: Record<string, string>[] = await response.json();
 
   if (!Array.isArray(rawData)) {
-    throw new Error("Invalid KOSIS API key or parameters.");
+    throw new Error("KOSIS API 인증키 또는 파라미터 오류예요.");
   }
 
   const CPI_NAMES: Record<string, string> = {
-    "0": "All items",
+    "0": "전체",
     ...Object.fromEntries(SPENDING_CATEGORIES.map((c) => [c.cpiCode, c.name])),
   };
 

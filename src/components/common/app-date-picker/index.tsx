@@ -19,7 +19,7 @@ const AppDatePicker = (props: Props) => {
       <PopoverTrigger asChild>
         <Button variant="outline" className="max-md:p-0 max-md:size-10">
           <LucideCalendar />
-          <span className="max-md:hidden">{format(date, "MMMM yyy")}</span>
+          <span className="max-md:hidden">{format(date, "yyyy년 M월")}</span>
         </Button>
       </PopoverTrigger>
       <PopoverContent>

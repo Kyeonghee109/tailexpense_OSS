@@ -23,18 +23,18 @@ export function MonthPicker({
   };
 
   const months = [
-    "Jan",
-    "Feb",
-    "Mar",
-    "Apr",
-    "May",
-    "Jun",
-    "Jul",
-    "Aug",
-    "Sep",
-    "Oct",
-    "Nov",
-    "Dec",
+    "1월",
+    "2월",
+    "3월",
+    "4월",
+    "5월",
+    "6월",
+    "7월",
+    "8월",
+    "9월",
+    "10월",
+    "11월",
+    "12월",
   ];
 
   return (
@@ -44,16 +44,16 @@ export function MonthPicker({
           variant="outline"
           size="icon"
           onClick={handlePrevYear}
-          aria-label="Previous year"
+          aria-label="이전 연도"
         >
           <ChevronLeft className="h-4 w-4" />
         </Button>
-        <div className="text-lg font-semibold">{format(date, "yyyy")}</div>
+        <div className="text-lg font-semibold">{format(date, "yyyy년")}</div>
         <Button
           variant="outline"
           size="icon"
           onClick={handleNextYear}
-          aria-label="Next year"
+          aria-label="다음 연도"
         >
           <ChevronRight className="h-4 w-4" />
         </Button>

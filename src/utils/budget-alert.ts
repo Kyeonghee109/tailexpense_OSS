@@ -51,7 +51,7 @@ export const checkBudgetThreshold = async (date: Date) => {
     const usageRate = (totalSpent / totalBudget) * 100;
     const level = getBudgetLevel(usageRate);
 
-    const monthLabel = format(date, "MMMM yyyy");
+    const monthLabel = format(date, "yyyy년 M월");
     const rate = usageRate.toFixed(1);
     if (level === "danger") {
       const overAmount = formatCurrency(
@@ -59,16 +59,16 @@ export const checkBudgetThreshold = async (date: Date) => {
         getData().currency
       );
       toast.error(
-        `Over budget! You've used ${rate}% of your ${monthLabel} budget (${overAmount} over).`,
+        `예산 초과! ${monthLabel} 예산의 ${rate}%를 사용했어요. (초과 금액: ${overAmount})`,
         { duration: 5000 }
       );
     } else if (level === "warning") {
       toast.warning(
-        `Budget warning: you've used ${rate}% of your ${monthLabel} budget.`,
+        `예산 주의! ${monthLabel} 예산의 ${rate}%에 도달했어요.`,
         { duration: 4000 }
       );
     }
   } catch (err) {
-    console.error("Failed to check budget threshold:", err);
+    console.error("예산 임계치 확인 중 오류:", err);
   }
 };

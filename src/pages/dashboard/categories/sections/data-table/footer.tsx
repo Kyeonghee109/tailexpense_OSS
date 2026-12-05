@@ -10,8 +10,8 @@ const Footer = (props: Props) => {
   return (
     <div className="flex items-center justify-end flex-col-reverse sm:flex-row gap-2">
       <div className="flex-1 text-sm text-muted-foreground max-md:hidden">
-        {table.getFilteredSelectedRowModel().rows.length} of{" "}
-        {table.getFilteredRowModel().rows.length} row(s) selected.
+        {table.getFilteredRowModel().rows.length}개 중{" "}
+        {table.getFilteredSelectedRowModel().rows.length}개 선택됨
       </div>
       <div className="space-x-2">
         <Button
@@ -20,7 +20,7 @@ const Footer = (props: Props) => {
           onClick={() => table.previousPage()}
           disabled={!table.getCanPreviousPage()}
         >
-          Previous
+          이전
         </Button>
         <Button
           variant="outline"
@@ -28,7 +28,7 @@ const Footer = (props: Props) => {
           onClick={() => table.nextPage()}
           disabled={!table.getCanNextPage()}
         >
-          Next
+          다음
         </Button>
       </div>
     </div>

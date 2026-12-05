@@ -10,27 +10,27 @@ import { paths } from "~/router/config";
 
 export const generalLinks = [
   {
-    title: "Dashboard",
+    title: "대시보드",
     url: paths.dashboard.root,
     icon: LayoutDashboard,
   },
   {
-    title: "Expenses",
+    title: "지출",
     url: paths.dashboard.expenses,
     icon: ArrowRightLeft,
   },
   {
-    title: "Categories",
+    title: "카테고리",
     url: paths.dashboard.categories,
     icon: Tag,
   },
   {
-    title: "Recurring",
+    title: "반복 지출",
     url: paths.dashboard.recurring,
     icon: Repeat,
   },
   {
-    title: "Budgets",
+    title: "예산",
     url: paths.dashboard.budgets,
     icon: Landmark,
   },
@@ -38,7 +38,7 @@ export const generalLinks = [
 
 export const systemLinks = [
   {
-    title: "Settings",
+    title: "설정",
     url: paths.dashboard.settings,
     icon: Settings,
   },

@@ -5,8 +5,8 @@ type Props = {};
 const Fields = (_props: Props) => {
   return (
     <div className="mb-10 space-y-3">
-      <RHFTextField name="name" label="Name" />
-      <RHFColorField name="color" label="Color" />
+      <RHFTextField name="name" label="이름" />
+      <RHFColorField name="color" label="색상" />
     </div>
   );
 };

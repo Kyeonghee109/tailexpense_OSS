@@ -25,7 +25,7 @@ const RecentSection = (props: Props) => {
   return (
     <div>
       <h3 className="text-sm uppercase mb-3 font-medium text-muted-foreground">
-        Recent
+        최근 지출
       </h3>
       <div className="flex flex-col gap-2">
         {!isLoading ? (
@@ -38,7 +38,7 @@ const RecentSection = (props: Props) => {
               <div className="border border-dashed px-4 py-8 text-center rounded-lg flex flex-col items-center justify-center">
                 <LucideBox className="mb-3 text-muted-foreground" />
                 <span className="text-sm text-muted-foreground">
-                  Nothing yet
+                  아직 지출이 없어요
                 </span>
               </div>
             )}
@@ -70,9 +70,9 @@ const Item = (props: ItemProps) => {
     <Card>
       <CardContent className="py-3 px-4 flex flex-row">
         <div className="flex-1">
-          <h2 className="text-base font-medium">{data.title || "Untitled"}</h2>
+          <h2 className="text-base font-medium">{data.title || "제목 없음"}</h2>
           <span className="text-sm text-muted-foreground">
-            {format(data.date, "dd MMM yyyy")}
+            {format(data.date, "yyyy. M. d.")}
           </span>
         </div>
 

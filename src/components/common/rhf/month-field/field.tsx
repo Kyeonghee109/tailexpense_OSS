@@ -33,7 +33,7 @@ const Field = (props: Props) => {
         disabled={disabled}
       >
         <SelectTrigger className="flex-1">
-          <SelectValue placeholder="Select Month" />
+          <SelectValue placeholder="월 선택" />
         </SelectTrigger>
         <SelectContent>
           {months.map((item) => (
@@ -47,7 +47,7 @@ const Field = (props: Props) => {
         disabled={disabled}
       >
         <SelectTrigger className="flex-1">
-          <SelectValue placeholder="Select Year" />
+          <SelectValue placeholder="연도 선택" />
         </SelectTrigger>
         <SelectContent>
           {[...yearGenerator(2000)].map((item) => (

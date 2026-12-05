@@ -9,12 +9,12 @@ type Props = {};
 const DashboardSettingsPage = (props: Props) => {
   return (
     <>
-      <title>Settings - TailExpenese</title>
+      <title>설정 - TailExpense</title>
       <Header
-        title="Settings"
+        title="설정"
         links={[
-          { title: "Home", href: paths.dashboard.root },
-          { title: "Settings", href: paths.dashboard.settings },
+          { title: "홈", href: paths.dashboard.root },
+          { title: "설정", href: paths.dashboard.settings },
         ]}
       />
       <PersonalInfoSection />

@@ -111,7 +111,7 @@ export const getCategoryStats = async (month: string) => {
   const categories = await db.getAll("categories");
 
   categories.push({
-    name: "Uncategorized",
+    name: "미분류",
     color: "#333",
     _id: "uncategorized",
   });
@@ -178,7 +178,7 @@ export const getYearlyStats = async (year: number) => {
     totalBudget,
     totalExpenses,
     monthlyBreakdown: Object.keys(monthlyData).map((date) => ({
-      month: format(date, "MMMM"),
+      month: format(date, "M월"),
       date,
       budgets: monthlyData[date].budgets,
       expenses: monthlyData[date].expenses,

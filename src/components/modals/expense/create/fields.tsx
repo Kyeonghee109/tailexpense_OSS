@@ -17,29 +17,29 @@ const Fields = (_props: Props) => {
 
   return (
     <div className="mb-10 space-y-3">
-      <RHFTextField name="title" label="Title" />
-      <RHFNumberField name="amount" label="Amount" />
+      <RHFTextField name="title" label="내용" />
+      <RHFNumberField name="amount" label="금액" />
       <CategoryField />
       <RHFDateField
         name="date"
-        label={isRecurring ? "Start Date" : "Date"}
+        label={isRecurring ? "시작일" : "날짜"}
       />
       <RHFCheckboxField
         name="isRecurring"
-        label="Repeat this expense"
-        description="Automatically add this transaction on a schedule."
+        label="반복 지출로 등록"
+        description="정해진 주기마다 이 지출을 자동으로 기록해요."
       />
       {isRecurring && (
         <div className="space-y-3 rounded-md border p-3">
           <RHFSelectField
             name="frequency"
-            label="Repeat"
+            label="반복 주기"
             options={frequencyOptions}
           />
           <RHFDateField
             name="endDate"
-            label="End Date (optional)"
-            description="Leave empty to repeat indefinitely."
+            label="종료일 (선택)"
+            description="비워두면 계속 반복돼요."
           />
         </div>
       )}

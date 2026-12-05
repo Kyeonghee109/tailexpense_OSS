@@ -10,15 +10,15 @@ const SeedData = (_props: Props) => {
 
   const onSeed = async () => {
     setIsLoading(true);
-    const toastId = toast.loading("Seeding Started");
+    const toastId = toast.loading("예시 데이터를 추가하는 중...");
     try {
       await seedData();
 
-      toast.success("Seeding Complete!", { id: toastId });
+      toast.success("예시 데이터를 추가했어요", { id: toastId });
     } catch (error) {
       console.log({ error });
 
-      toast.error("Seeding failed!", { id: toastId });
+      toast.error("예시 데이터 추가에 실패했어요", { id: toastId });
     } finally {
       setIsLoading(false);
     }
@@ -27,7 +27,7 @@ const SeedData = (_props: Props) => {
   if (import.meta.env.DEV) {
     return (
       <Button className="mt-20" onClick={onSeed} disabled={isLoading}>
-        Seed Data
+        예시 데이터
       </Button>
     );
   }

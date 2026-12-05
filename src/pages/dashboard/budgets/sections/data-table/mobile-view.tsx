@@ -24,7 +24,7 @@ const MobileView = (props: Props) => {
             <Card key={row.id} className="p-4 flex gap-3 items-center">
               <div className="flex flex-col">
                 <CardTitle className="text-base font-medium mb-2">
-                  {format(data.month, "MMMM yyyy")}
+                  {format(data.month, "yyyy년 M월")}
                 </CardTitle>
                 <Badge className="w-fit">
                   {formatCurrency(data.amount / 100, currency)}
@@ -41,7 +41,7 @@ const MobileView = (props: Props) => {
         })
       ) : (
         <div className="text-center text-muted-foreground py-8">
-          No results.
+          결과가 없어요.
         </div>
       )}
     </div>

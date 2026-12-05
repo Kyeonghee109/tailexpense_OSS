@@ -44,7 +44,7 @@ const MobileView = (props: Props) => {
         })
       ) : (
         <div className="text-center text-muted-foreground py-8">
-          No results.
+          결과가 없어요.
         </div>
       )}
     </div>

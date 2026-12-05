@@ -28,12 +28,12 @@ export const BudgetCreateModal = () => {
       },
       {
         onSuccess: () => {
-          toast.success("Budget created!");
+          toast.success("예산을 추가했어요");
           reset(defaultValues);
           setModal(false);
         },
         onError: () => {
-          toast.error("Budget creation failed");
+          toast.error("예산 추가에 실패했어요");
         },
       }
     );
@@ -42,10 +42,10 @@ export const BudgetCreateModal = () => {
   return (
     <>
       <Button variant="secondary" onClick={() => setModal(true)}>
-        Add New
+        새로 추가
       </Button>
       <ResponsiveModal
-        title="New Budget"
+        title="새 예산"
         description=""
         contentProps={{ className: "md:max-w-[425px]" }}
         open={modal}
@@ -60,7 +60,7 @@ export const BudgetCreateModal = () => {
                 disabled={isMutating}
                 className="w-full md:w-auto"
               >
-                Create
+                추가
               </Button>
             </div>
           </form>

@@ -12,7 +12,7 @@ const Headers = (props: Props) => {
     <div className="flex sm:items-center mb-4 gap-2 justify-between flex-col sm:flex-row">
       <div className="flex items-center gap-2">
         <Input
-          placeholder="Filter titles..."
+          placeholder="내용 검색..."
           value={(table.getColumn("title")?.getFilterValue() as string) ?? ""}
           onChange={(event) =>
             table.getColumn("title")?.setFilterValue(event.target.value)

@@ -29,12 +29,12 @@ export const CategoryCreateModal = () => {
       },
       {
         onSuccess: () => {
-          toast.success("Category created!");
+          toast.success("카테고리를 추가했어요");
           reset(defaultValues);
           setModal(false);
         },
         onError: () => {
-          toast.error("Category creation failed");
+          toast.error("카테고리 추가에 실패했어요");
         },
       }
     );
@@ -43,10 +43,10 @@ export const CategoryCreateModal = () => {
   return (
     <>
       <Button variant="secondary" onClick={() => setModal(true)}>
-        Add New
+        새로 추가
       </Button>
       <ResponsiveModal
-        title="New Category"
+        title="새 카테고리"
         description=""
         contentProps={{ className: "md:max-w-[425px]" }}
         open={modal}
@@ -61,7 +61,7 @@ export const CategoryCreateModal = () => {
                 disabled={isMutating}
                 className="w-full md:w-auto"
               >
-                Create
+                추가
               </Button>
             </div>
           </form>

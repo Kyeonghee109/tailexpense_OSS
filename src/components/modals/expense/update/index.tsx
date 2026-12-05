@@ -49,13 +49,13 @@ export const ExpenseUpdateModal = (props: Props) => {
       },
       {
         onSuccess: async () => {
-          toast.success("Transaction updated!");
+          toast.success("지출을 수정했어요");
           await checkBudgetThreshold(values.date);
           reset();
           onClose();
         },
         onError: () => {
-          toast.error("Transaction update failed");
+          toast.error("지출 수정에 실패했어요");
         },
       }
     );
@@ -68,14 +68,14 @@ export const ExpenseUpdateModal = (props: Props) => {
 
   return (
     <ResponsiveModal
-      title="Update Transaction"
-      description="Complete the form to update a new transaction."
+      title="지출 수정"
+      description="내용을 수정한 뒤 저장하세요."
       contentProps={{ className: "md:max-w-[425px]" }}
       open={!!data}
       onOpenChange={() => onClose()}
       footer={
         <Button type="submit" form="expense-update-form" disabled={isMutating}>
-          Update
+          수정
         </Button>
       }
     >

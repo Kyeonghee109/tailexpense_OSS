@@ -56,7 +56,7 @@ export function CpiBanner({ currentAmount = 0, targetDate = new Date() }: CpiBan
         setThisMonthSaved(thisSum);
         setLastMonthTotal(lastSum);
       } catch (e) {
-        console.error("Failed to load spending comparison:", e);
+        console.error("사용자 지출 비교 데이터 조회 오류:", e);
       }
     };
 
@@ -79,10 +79,10 @@ export function CpiBanner({ currentAmount = 0, targetDate = new Date() }: CpiBan
   return (
     <div className="my-3 rounded-lg border p-3 text-sm bg-muted/40 space-y-2.5">
       <div className="font-semibold flex items-center justify-between">
-        <span>Consumer Prices vs. My Spending (KOSIS)</span>
+        <span>물가지수 vs 내 소비 비교 (KOSIS)</span>
       </div>
 
-      {loading && <p className="text-muted-foreground text-xs">Loading consumer price index...</p>}
+      {loading && <p className="text-muted-foreground text-xs">물가지수 데이터를 불러오는 중...</p>}
       {error && <p className="text-destructive text-xs">{error}</p>}
 
       {!loading && !error && cpiList.length > 0 && (
@@ -94,7 +94,7 @@ export function CpiBanner({ currentAmount = 0, targetDate = new Date() }: CpiBan
           >
             {cpiList.map((item) => (
               <option key={item.categoryCode} value={item.categoryCode}>
-                Compare with: {item.categoryName}
+                비교 품목: {item.categoryName}
               </option>
             ))}
           </select>
@@ -104,25 +104,25 @@ export function CpiBanner({ currentAmount = 0, targetDate = new Date() }: CpiBan
               {/* 1) 국가 공식 소비자물가지수 */}
               <div className="flex items-center justify-between">
                 <span className="text-muted-foreground">
-                  Consumer price index ({currentCpi.latestPeriod.slice(0, 4)}.{currentCpi.latestPeriod.slice(4)}:{" "}
+                  소비자물가지수 ({currentCpi.latestPeriod.slice(0, 4)}.{currentCpi.latestPeriod.slice(4)}:{" "}
                   {currentCpi.latestIndex})
                 </span>
                 <span className={currentCpi.momRate > 0 ? "text-red-500 font-semibold" : "text-blue-600 font-semibold"}>
-                  MoM {currentCpi.momRate > 0 ? `+${currentCpi.momRate}%` : `${currentCpi.momRate}%`}
+                  전월 대비 {currentCpi.momRate > 0 ? `+${currentCpi.momRate}%` : `${currentCpi.momRate}%`}
                 </span>
               </div>
 
               {/* 2) 내 실제 소비 변동률 */}
               <div className="flex items-center justify-between">
                 <span className="text-muted-foreground">
-                  My spending this month ({formatCurrency(projectedThisMonth, "KRW", { maximumFractionDigits: 0 })})
+                  이번 달 내 지출 ({formatCurrency(projectedThisMonth, "KRW", { maximumFractionDigits: 0 })})
                 </span>
                 {userChangeRate !== null ? (
                   <span className={userChangeRate > 0 ? "text-red-500 font-semibold" : "text-emerald-600 font-semibold"}>
-                    MoM {userChangeRate > 0 ? `+${userChangeRate}%` : `${userChangeRate}%`}
+                    전월 대비 {userChangeRate > 0 ? `+${userChangeRate}%` : `${userChangeRate}%`}
                   </span>
                 ) : (
-                  <span className="text-muted-foreground">No spending last month</span>
+                  <span className="text-muted-foreground">지난달 지출 기록 없음</span>
                 )}
               </div>
 
@@ -131,16 +131,16 @@ export function CpiBanner({ currentAmount = 0, targetDate = new Date() }: CpiBan
                 {gapRate !== null ? (
                   gapRate > 0 ? (
                     <p className="text-red-600">
-                      ⚠️ Your spending is growing <strong>{gapRate}%p faster</strong> than consumer prices.
+                      ⚠️ 물가 상승률보다 내 지출이 <strong>{gapRate}%p 더 빠르게 늘고</strong> 있어요.
                     </p>
                   ) : (
                     <p className="text-emerald-600">
-                      ✅ Your spending is growing <strong>{Math.abs(gapRate)}%p slower</strong> than consumer prices.
+                      ✅ 물가 상승률보다 내 지출이 <strong>{Math.abs(gapRate)}%p 덜</strong> 늘었어요.
                     </p>
                   )
                 ) : (
                   <p className="text-muted-foreground">
-                    Prices changed <strong>{currentCpi.yoyRate > 0 ? `+${currentCpi.yoyRate}%` : `${currentCpi.yoyRate}%`}</strong> year over year. Add last month's expenses to compare your spending.
+                    전년 동월 대비 물가 변동률은 <strong>{currentCpi.yoyRate > 0 ? `+${currentCpi.yoyRate}%` : `${currentCpi.yoyRate}%`}</strong>예요. 지난달 지출이 있으면 내 소비와 비교해 드려요.
                   </p>
                 )}
               </div>

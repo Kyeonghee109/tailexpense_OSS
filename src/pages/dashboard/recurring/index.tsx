@@ -31,7 +31,7 @@ import type { IRecurringExpense } from "~/types/expense";
 import { formatCurrency } from "~/utils/currency";
 import Header from "../common/header";
 
-const fmt = (iso: string | null) => (iso ? format(iso, "dd MMM yyyy") : "—");
+const fmt = (iso: string | null) => (iso ? format(iso, "yyyy. M. d.") : "—");
 
 const DashboardRecurringPage = () => {
   const { currency } = useAppContext();
@@ -44,12 +44,12 @@ const DashboardRecurringPage = () => {
   const [editItem, setEditItem] = useState<IRecurringExpense | null>(null);
 
   const categoryName = (id: string | null) =>
-    categories?.find((c) => c._id === id)?.name ?? "Uncategorized";
+    categories?.find((c) => c._id === id)?.name ?? "미분류";
 
   const toggle = (item: IRecurringExpense) => {
     const resume = !item.isActive;
     if (resume && item.endDate && new Date(item.nextDate) > new Date(item.endDate)) {
-      toast.error("This schedule has already ended");
+      toast.error("이미 종료된 반복 지출이에요");
       return;
     }
     // On resume, skip occurrences missed while paused instead of backfilling them
@@ -61,7 +61,7 @@ const DashboardRecurringPage = () => {
       let next = new Date(item.nextDate);
       while (next < today) next = getNextOccurrence(next, item.frequency, anchor);
       if (item.endDate && next > new Date(item.endDate)) {
-        toast.error("This schedule has already ended");
+        toast.error("이미 종료된 반복 지출이에요");
         return;
       }
       nextDate = next.toISOString();
@@ -77,8 +77,8 @@ const DashboardRecurringPage = () => {
       },
       {
         onSuccess: () =>
-          toast.success(resume ? "Schedule resumed" : "Schedule paused"),
-        onError: () => toast.error("Failed to update schedule"),
+          toast.success(resume ? "반복 지출을 다시 시작했어요" : "반복 지출을 일시정지했어요"),
+        onError: () => toast.error("반복 지출 변경에 실패했어요"),
       }
     );
   };
@@ -87,28 +87,27 @@ const DashboardRecurringPage = () => {
     if (!deleteId) return;
     remove(deleteId, {
       onSuccess: () => {
-        toast.success("Recurring transaction deleted");
+        toast.success("반복 지출을 삭제했어요");
         setDeleteId(null);
       },
-      onError: () => toast.error("Failed to delete"),
+      onError: () => toast.error("삭제에 실패했어요"),
     });
   };
 
   return (
     <>
-      <title>Recurring - TailExpenese</title>
+      <title>반복 지출 - TailExpense</title>
       <Header
-        title="Recurring"
+        title="반복 지출"
         links={[
-          { title: "Home", href: paths.dashboard.root },
-          { title: "Recurring", href: paths.dashboard.recurring },
+          { title: "홈", href: paths.dashboard.root },
+          { title: "반복 지출", href: paths.dashboard.recurring },
         ]}
       />
 
       <p className="text-sm text-muted-foreground mb-4">
-        Recurring transactions are added to your expenses automatically when
-        they come due. Create one from Expenses → Add New → “Repeat this
-        expense”.
+        반복 지출은 기록할 날짜가 되면 지출 내역에 자동으로 추가돼요. 지출 → 새로
+        추가 → “반복 지출로 등록”에서 만들 수 있어요.
       </p>
 
       {isLoading && (
@@ -123,7 +122,7 @@ const DashboardRecurringPage = () => {
         <Card>
           <CardContent className="flex flex-col items-center gap-2 py-10 text-muted-foreground">
             <Repeat />
-            No recurring transactions yet.
+            아직 반복 지출이 없어요.
           </CardContent>
         </Card>
       )}
@@ -135,7 +134,7 @@ const DashboardRecurringPage = () => {
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0">
                   <p className="font-medium truncate">
-                    {item.title || "Untitled"}
+                    {item.title || "제목 없음"}
                   </p>
                   <p className="text-xs text-muted-foreground">
                     {categoryName(item.category)}
@@ -150,19 +149,19 @@ const DashboardRecurringPage = () => {
                 <Badge variant="secondary">{frequencyLabel(item.frequency)}</Badge>
                 <Badge variant={item.isActive ? "default" : "outline"}>
                   {item.isActive
-                    ? "Active"
+                    ? "진행 중"
                     : item.pausedReason === "ENDED"
-                      ? "Ended"
-                      : "Paused"}
+                      ? "종료"
+                      : "일시정지"}
                 </Badge>
               </div>
 
               <dl className="grid grid-cols-2 gap-1 text-xs">
-                <dt className="text-muted-foreground">Next</dt>
+                <dt className="text-muted-foreground">다음 기록일</dt>
                 <dd>{item.isActive ? fmt(item.nextDate) : "—"}</dd>
-                <dt className="text-muted-foreground">Last applied</dt>
+                <dt className="text-muted-foreground">마지막 기록일</dt>
                 <dd>{fmt(item.lastAppliedDate)}</dd>
-                <dt className="text-muted-foreground">Period</dt>
+                <dt className="text-muted-foreground">기간</dt>
                 <dd>
                   {fmt(item.startDate)} ~ {item.endDate ? fmt(item.endDate) : "∞"}
                 </dd>
@@ -175,7 +174,7 @@ const DashboardRecurringPage = () => {
                   onClick={() => setEditItem(item)}
                 >
                   <Pencil />
-                  Edit
+                  수정
                 </Button>
                 <Button
                   size="sm"
@@ -184,7 +183,7 @@ const DashboardRecurringPage = () => {
                   onClick={() => toggle(item)}
                 >
                   {item.isActive ? <Pause /> : <Play />}
-                  {item.isActive ? "Pause" : "Resume"}
+                  {item.isActive ? "일시정지" : "다시 시작"}
                 </Button>
                 <Button
                   size="sm"
@@ -192,7 +191,7 @@ const DashboardRecurringPage = () => {
                   onClick={() => setDeleteId(item._id)}
                 >
                   <Trash2 />
-                  Delete
+                  삭제
                 </Button>
               </div>
             </CardContent>
@@ -205,16 +204,15 @@ const DashboardRecurringPage = () => {
       <AlertDialog open={!!deleteId} onOpenChange={() => setDeleteId(null)}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Delete this schedule?</AlertDialogTitle>
+            <AlertDialogTitle>이 반복 지출을 삭제할까요?</AlertDialogTitle>
             <AlertDialogDescription>
-              No more transactions will be added from it. Transactions already
-              added stay in your expenses.
+              앞으로 이 반복 지출은 기록되지 않아요. 이미 기록된 지출은 그대로 남아요.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel disabled={isDeleting}>Cancel</AlertDialogCancel>
+            <AlertDialogCancel disabled={isDeleting}>취소</AlertDialogCancel>
             <AlertDialogAction disabled={isDeleting} onClick={onConfirmDelete}>
-              Delete
+              삭제
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

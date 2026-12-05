@@ -31,14 +31,14 @@ const getColumns = (props: Props): ColumnDef<IBudget>[] => {
             (table.getIsSomePageRowsSelected() && "indeterminate")
           }
           onCheckedChange={(value) => table.toggleAllPageRowsSelected(!!value)}
-          aria-label="Select all"
+          aria-label="전체 선택"
         />
       ),
       cell: ({ row }) => (
         <Checkbox
           checked={row.getIsSelected()}
           onCheckedChange={(value) => row.toggleSelected(!!value)}
-          aria-label="Select row"
+          aria-label="행 선택"
         />
       ),
       enableSorting: false,
@@ -49,7 +49,7 @@ const getColumns = (props: Props): ColumnDef<IBudget>[] => {
       header: ({ column }) => {
         return (
           <div className="flex items-center gap-2">
-            Month
+            월
             <button
               className="hover:text-foreground"
               onClick={() => column.toggleSorting()}
@@ -67,7 +67,7 @@ const getColumns = (props: Props): ColumnDef<IBudget>[] => {
       },
       cell: ({ row }) => (
         <div className="capitalize">
-          {format(row.getValue("month"), "MMMM yyyy")}
+          {format(row.getValue("month"), "yyyy년 M월")}
         </div>
       ),
     },
@@ -76,7 +76,7 @@ const getColumns = (props: Props): ColumnDef<IBudget>[] => {
       header: ({ column }) => {
         return (
           <div className="flex items-center gap-2">
-            Amount
+            금액
             <button
               className="hover:text-foreground"
               onClick={() => column.toggleSorting()}
@@ -108,25 +108,25 @@ const getColumns = (props: Props): ColumnDef<IBudget>[] => {
             contentProps={{ align: "end" }}
             trigger={
               <Button variant="ghost" size="icon" className="size-8">
-                <span className="sr-only">Open menu</span>
+                <span className="sr-only">메뉴 열기</span>
                 <MoreHorizontal className="max-md:hidden" />
                 <MoreVertical className="md:hidden" />
               </Button>
             }
             triggerProps={{ asChild: true }}
             options={[
-              { type: "Label", label: "Actions" },
+              { type: "Label", label: "작업" },
               { type: "Separator", label: "" },
               {
                 type: "Item",
-                label: "Update Details",
+                label: "수정",
                 props: {
                   onClick: () => onUpdate({ ...budget }),
                 },
               },
               {
                 type: "Item",
-                label: "Delete",
+                label: "삭제",
                 props: {
                   onClick: () => onDelete(budget._id),
                   variant: "destructive",
