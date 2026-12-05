@@ -5,7 +5,11 @@ import { Link } from "react-router";
 import { Bar, BarChart, CartesianGrid, LabelList, XAxis, YAxis } from "recharts";
 import useSWR from "swr";
 
-import { ageGroupLabel, fetchAgeComparison } from "~/api/kosis-household-api";
+import {
+  ageGroupLabel,
+  fetchAgeComparison,
+  SPENDING_CATEGORIES,
+} from "~/api/kosis-household-api";
 import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
 import {
@@ -27,6 +31,7 @@ import { Skeleton } from "~/components/ui/skeleton";
 import { useAppContext } from "~/contexts/app";
 import { useCategoryStats } from "~/db/hooks";
 import { paths } from "~/router/config";
+import { resolveKosisCode } from "~/utils/cpi-category-mapping";
 import { formatCurrency } from "~/utils/currency";
 
 const won = (v: number) =>
@@ -39,6 +44,7 @@ const totalConfig = {
 } satisfies ChartConfig;
 
 const categoryConfig = {
+  me: { label: "Me (this month)", color: "var(--chart-2)" },
   mine: { label: "My age group", color: "var(--chart-1)" },
   all: { label: "All ages", color: "var(--chart-4)" },
 } satisfies ChartConfig;
@@ -59,6 +65,22 @@ const AgeComparison = () => {
     [categoryStats]
   );
 
+  // 내 카테고리 지출을 소비지출 12대 분류(index)별로 합산. 연결 안 된 카테고리는 unmapped
+  const { mySpendingByIndex, unmapped } = useMemo(() => {
+    const byIndex = new Map<number, number>();
+    let rest = 0;
+    (categoryStats ?? []).forEach((item) => {
+      if (!item.total) return;
+      const amount = item.total / 100;
+      const cpiCode =
+        item._id === "uncategorized" ? "0" : resolveKosisCode(item.name);
+      const index = SPENDING_CATEGORIES.find((c) => c.cpiCode === cpiCode)?.index;
+      if (index) byIndex.set(index, (byIndex.get(index) ?? 0) + amount);
+      else rest += amount;
+    });
+    return { mySpendingByIndex: byIndex, unmapped: rest };
+  }, [categoryStats]);
+
   const group = stats?.group;
   const overall = stats?.overall;
 
@@ -75,11 +97,14 @@ const AgeComparison = () => {
     if (!group || !overall) return [];
     return group.categories.map((c, i) => ({
       name: c.name,
+      me: Math.round(
+        c.spendingIndexes.reduce((acc, i) => acc + (mySpendingByIndex.get(i) ?? 0), 0)
+      ),
       mine: Math.round(c.perPerson),
       all: Math.round(overall.categories[i].perPerson),
       spendingIndexes: c.spendingIndexes,
     }));
-  }, [group, overall]);
+  }, [group, overall, mySpendingByIndex]);
 
   const diffRate =
     group && group.totalPerPerson > 0 && myTotal > 0
@@ -199,12 +224,12 @@ const AgeComparison = () => {
 
               <div>
                 <p className="text-sm mb-2">
-                  Monthly spending per person by category ({groupName} vs. all ages)
+                  Monthly spending by category (you vs. {groupName} vs. all ages, per person)
                 </p>
                 <ChartContainer
                   config={categoryConfig}
                   className="w-full aspect-auto"
-                  style={{ height: categoryData.length * 44 + 48 }}
+                  style={{ height: categoryData.length * 54 + 48 }}
                 >
                   <BarChart
                     data={categoryData}
@@ -242,14 +267,18 @@ const AgeComparison = () => {
                       }
                     />
                     <ChartLegend content={<ChartLegendContent />} verticalAlign="top" />
-                    <Bar dataKey="mine" fill="var(--color-mine)" radius={3} barSize={12} />
-                    <Bar dataKey="all" fill="var(--color-all)" radius={3} barSize={12} />
+                    <Bar dataKey="me" fill="var(--color-me)" radius={3} barSize={10} />
+                    <Bar dataKey="mine" fill="var(--color-mine)" radius={3} barSize={10} />
+                    <Bar dataKey="all" fill="var(--color-all)" radius={3} barSize={10} />
                   </BarChart>
                 </ChartContainer>
-                {/* TODO: 카테고리 ↔ KOSIS 매핑이 추가되면 spendingIndexes 로 내 카테고리 지출을 합산해 막대 추가 */}
-                <p className="text-xs text-muted-foreground">
-                  Your own spending per category will appear here once category linking is added.
-                </p>
+                {unmapped > 0 && (
+                  <p className="text-xs text-muted-foreground">
+                    {won(unmapped)} of your spending this month is in categories
+                    that couldn’t be matched to a statistics category, so it isn’t
+                    shown above.
+                  </p>
+                )}
               </div>
             </>
           )}
