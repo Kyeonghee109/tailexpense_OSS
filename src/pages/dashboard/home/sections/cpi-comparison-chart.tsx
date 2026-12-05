@@ -196,22 +196,24 @@ export function CpiComparisonChart({ selectedDate }: { selectedDate?: Date }) {
           </p>
         ) : (
           <>
-            <p className="text-sm">
+            <div
+              className={
+                worstCategory
+                  ? "rounded-lg border border-destructive/20 bg-destructive/10 p-3 text-sm font-medium text-destructive dark:text-red-400"
+                  : "rounded-lg border border-green-600/20 bg-green-600/10 p-3 text-sm font-medium text-green-700 dark:text-green-400"
+              }
+            >
               {worstCategory ? (
                 <>
-                  <span className="font-semibold">{worstCategory.category}</span>
-                  에서 물가 상승분({won(worstCategory.inflationPart)})을 빼고도{" "}
-                  <span className="font-semibold text-red-600 dark:text-red-400">
-                    {won(worstCategory.overspendingPart)} 더
-                  </span>{" "}
-                  썼어요. 이 항목 지출을 줄여보세요.
+                  🚨 <strong>[{worstCategory.category}]</strong> 항목에서 물가
+                  상승분({won(worstCategory.inflationPart)})을 빼고도{" "}
+                  <strong>{won(worstCategory.overspendingPart)}을 더 썼어요.</strong>{" "}
+                  이번 주는 이 항목 지출을 줄여보세요!
                 </>
               ) : (
-                <span className="text-green-700 dark:text-green-400 font-semibold">
-                  모든 항목이 물가 상승률 안에서 지출되고 있어요.
-                </span>
+                <>✅ 모든 항목이 물가 상승률 안에서 지출되고 있어요!</>
               )}
-            </p>
+            </div>
             <ChartContainer config={chartConfig} className="aspect-auto h-[280px] w-full">
               <BarChart data={chartData} margin={{ top: 8, left: 0, right: 8 }}>
                 <CartesianGrid vertical={false} />
