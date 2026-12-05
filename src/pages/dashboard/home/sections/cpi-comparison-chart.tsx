@@ -44,14 +44,13 @@ const roundedTop =
     const row = props.payload as Record<string, number>;
     const above = STACK_ORDER.slice(STACK_ORDER.indexOf(key) + 1);
     const isTop = above.every((k) => !row[k]);
-    // 조각 사이 경계가 반투명하게 그려져 틈처럼 보이지 않도록 같은 색 테두리로 메운다
+    // 조각 경계가 반투명하게 그려져 틈처럼 보이지 않도록, 아래 조각을 위로 1px 늘려 겹친다
+    // (테두리를 쓰면 폭이 넓어져 조각마다 가로 길이가 달라 보인다)
+    if (isTop || !props.height) {
+      return <Rectangle {...props} radius={isTop ? [4, 4, 0, 0] : 0} />;
+    }
     return (
-      <Rectangle
-        {...props}
-        radius={isTop ? [4, 4, 0, 0] : 0}
-        stroke={props.fill}
-        strokeWidth={isTop ? 0 : 1}
-      />
+      <Rectangle {...props} y={props.y - 1} height={props.height + 1} radius={0} />
     );
   };
 
