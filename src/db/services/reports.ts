@@ -177,7 +177,9 @@ export const getYearlyStats = async (year: number) => {
   return {
     totalBudget,
     totalExpenses,
-    monthlyBreakdown: Object.keys(monthlyData).map((date) => ({
+    monthlyBreakdown: Object.keys(monthlyData)
+      .sort()
+      .map((date) => ({
       month: format(date, "M월"),
       date,
       budgets: monthlyData[date].budgets,

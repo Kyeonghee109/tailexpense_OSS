@@ -1,4 +1,4 @@
-import { setMonth, setYear, startOfMonth, subMonths } from "date-fns";
+import { setDate, setMonth, setYear, startOfMonth, subMonths } from "date-fns";
 import { nanoid } from "nanoid";
 import type { IBudget } from "~/types/budget";
 import type { ICategory } from "~/types/category";
@@ -38,15 +38,23 @@ const toBudgetAmount = (amount: number) =>
 export const seedData = async () => {
   const db = await getDB();
 
-  // 같은 이름의 카테고리가 이미 있으면 재사용한다 (다시 눌러도 카테고리가 중복되지 않게)
-  const existingCategories = await db.getAll("categories");
-  const categoriesData: ICategory[] = categories.map(
-    (item) =>
-      existingCategories.find((c) => c.name === item.name) ?? {
-        ...item,
-        _id: nanoid(),
-      }
+  // 다시 넣을 때 데이터가 쌓이거나 같은 달 예산이 겹쳐 실패하지 않도록 기존 데이터를 비운다
+  const tx = db.transaction(
+    ["expenses", "categories", "budgets", "recurring_expenses"],
+    "readwrite"
   );
+  await Promise.all([
+    tx.objectStore("expenses").clear(),
+    tx.objectStore("categories").clear(),
+    tx.objectStore("budgets").clear(),
+    tx.objectStore("recurring_expenses").clear(),
+    tx.done,
+  ]);
+
+  const categoriesData: ICategory[] = categories.map((item) => ({
+    ...item,
+    _id: nanoid(),
+  }));
 
   for (const category of categoriesData) {
     await db.put("categories", category);
@@ -57,16 +65,19 @@ export const seedData = async () => {
     categoriesData[Math.floor(Math.random() * categoriesData.length)]._id;
 
   // 지난달과 이번 달 비교 기능(물가 대비 과소비 차트 등)을 볼 수 있도록 절반은 지난달로 넣는다
+  const now = new Date();
   const expenseData: IExpense[] = expenses.map((item, index) => {
-    const thisMonth = setYear(
-      setMonth(item.date, new Date().getMonth()),
-      new Date().getFullYear()
-    );
+    const thisMonth = setYear(setMonth(item.date, now.getMonth()), now.getFullYear());
+    // 이번 달 지출이 오늘 이후 날짜가 되면 1일~오늘 사이로 옮겨, 아직 오지 않은 날의 지출이 없게 한다
+    const day = thisMonth.getDate();
+    const capped =
+      day > now.getDate() ? setDate(thisMonth, ((day - 1) % now.getDate()) + 1) : thisMonth;
+    const date = index % 2 === 0 ? capped : subMonths(thisMonth, 1);
     return {
       ...item,
       amount: toExpenseAmount(item.amount),
       _id: nanoid(),
-      date: (index % 2 === 0 ? thisMonth : subMonths(thisMonth, 1)).toISOString(),
+      date: (date > now ? now : date).toISOString(),
       category: findCategoryId(TITLE_CATEGORY[item.title]),
     };
   });

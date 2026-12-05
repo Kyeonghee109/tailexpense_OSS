@@ -10,6 +10,7 @@ const SeedData = (_props: Props) => {
   const [isLoading, setIsLoading] = useState(false);
 
   const onSeed = async () => {
+    if (!window.confirm("기존 데이터를 모두 지우고 예시 데이터로 채울까요?")) return;
     setIsLoading(true);
     const toastId = toast.loading("예시 데이터를 추가하는 중...");
     try {
@@ -17,7 +18,7 @@ const SeedData = (_props: Props) => {
       // 화면의 목록·차트가 바로 다시 불러와지도록 캐시를 갱신한다
       await refreshAllData();
 
-      toast.success("예시 데이터를 추가했어요", { id: toastId });
+      toast.success("예시 데이터로 채웠어요", { id: toastId });
     } catch (error) {
       console.log({ error });
 
