@@ -1,4 +1,7 @@
+import { format } from "date-fns";
 import { toast } from "sonner";
+import { getData } from "~/contexts/app/helpers";
+import { formatCurrency } from "~/utils/currency";
 import { getBudgets } from "~/db/services/budget";
 import { getExpenses } from "~/db/services/expense";
 
@@ -48,19 +51,24 @@ export const checkBudgetThreshold = async (date: Date) => {
     const usageRate = (totalSpent / totalBudget) * 100;
     const level = getBudgetLevel(usageRate);
 
+    const monthLabel = format(date, "MMMM yyyy");
+    const rate = usageRate.toFixed(1);
     if (level === "danger") {
-      const overAmount = ((totalSpent - totalBudget) / 100).toLocaleString();
+      const overAmount = formatCurrency(
+        (totalSpent - totalBudget) / 100,
+        getData().currency
+      );
       toast.error(
-        `예산 초과 경고! 이번 달 예산의 ${usageRate.toFixed(1)}%를 사용했습니다. (초과 금액: ${overAmount})`,
+        `Over budget! You've used ${rate}% of your ${monthLabel} budget (${overAmount} over).`,
         { duration: 5000 }
       );
     } else if (level === "warning") {
       toast.warning(
-        `예산 주의 알림! 이번 달 예산의 ${usageRate.toFixed(1)}%에 도달했습니다.`,
+        `Budget warning: you've used ${rate}% of your ${monthLabel} budget.`,
         { duration: 4000 }
       );
     }
   } catch (err) {
-    console.error("예산 임계치 확인 중 오류 발생:", err);
+    console.error("Failed to check budget threshold:", err);
   }
 };

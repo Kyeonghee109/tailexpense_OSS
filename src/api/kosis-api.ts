@@ -1,3 +1,4 @@
+import { SPENDING_CATEGORIES } from "~/api/kosis-household-api";
 const API_KEY = import.meta.env.VITE_KOSIS_API_KEY;
 
 export interface CpiCategoryData {
@@ -27,14 +28,19 @@ export async function fetchConsumerPriceIndex(): Promise<CpiCategoryData[]> {
 
   const response = await fetch(`/kosis-api/openapi/Param/statisticsParameterData.do?${params.toString()}`);
   if (!response.ok) {
-    throw new Error(`KOSIS API 호출 실패 (HTTP ${response.status})`);
+    throw new Error(`KOSIS API request failed (HTTP ${response.status})`);
   }
 
   const rawData: Record<string, string>[] = await response.json();
 
   if (!Array.isArray(rawData)) {
-    throw new Error("KOSIS API 인증키 또는 파라미터 오류입니다.");
+    throw new Error("Invalid KOSIS API key or parameters.");
   }
+
+  const CPI_NAMES: Record<string, string> = {
+    "0": "All items",
+    ...Object.fromEntries(SPENDING_CATEGORIES.map((c) => [c.cpiCode, c.name])),
+  };
 
   const grouped = new Map<string, { name: string; records: { period: string; value: number }[] }>();
 
@@ -64,7 +70,7 @@ export async function fetchConsumerPriceIndex(): Promise<CpiCategoryData[]> {
 
     result.push({
       categoryCode: code,
-      categoryName: name,
+      categoryName: CPI_NAMES[code] ?? name,
       latestPeriod: latest.period,
       latestIndex: latest.value,
       momRate: Number(momRate.toFixed(2)),
