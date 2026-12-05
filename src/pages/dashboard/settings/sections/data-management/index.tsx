@@ -3,6 +3,7 @@ import {
   Card,
   CardContent,
   CardDescription,
+  CardTitle,
   CardHeader,
 } from "~/components/ui/card";
 import { Input } from "~/components/ui/input";
@@ -15,7 +16,7 @@ const DataManagementSection = (_props: Props) => {
     <Card className="max-w-xl w-full shadow-none">
       <CardHeader>
         {/* <CardTitle>Personal Info</CardTitle> */}
-        <CardDescription>데이터 관리</CardDescription>
+        <CardTitle className="text-base">데이터 관리</CardTitle>
       </CardHeader>
       <CardContent>
         <div className="flex flex-col sm:flex-row sm:items-center gap-2 mb-4 sm:mb-3">

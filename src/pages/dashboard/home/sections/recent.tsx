@@ -24,7 +24,7 @@ const RecentSection = (props: Props) => {
 
   return (
     <div>
-      <h3 className="text-sm uppercase mb-3 font-medium text-muted-foreground">
+      <h3 className="text-base font-semibold mb-3">
         최근 지출
       </h3>
       <div className="flex flex-col gap-2">

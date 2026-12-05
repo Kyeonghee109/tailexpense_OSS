@@ -40,7 +40,7 @@ const BudgetUsage = () => {
 
   return (
     <div>
-      <h3 className="text-sm uppercase mb-3 font-medium text-muted-foreground">
+      <h3 className="text-base font-semibold mb-3">
         월별 예산 사용
       </h3>
       <Card>

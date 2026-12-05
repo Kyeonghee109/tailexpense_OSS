@@ -11,7 +11,7 @@ const StatsSection = (_props: Props) => {
 
   return (
     <div className="mb-10 w-full">
-      <h3 className="text-sm uppercase mb-3 font-medium text-muted-foreground">
+      <h3 className="text-base font-semibold mb-3">
         요약
       </h3>
       <div className="grid grid-cols-1 md:grid-cols-3 gap-3">

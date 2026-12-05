@@ -7,6 +7,7 @@ import {
   Card,
   CardContent,
   CardDescription,
+  CardTitle,
   CardFooter,
   CardHeader,
 } from "~/components/ui/card";
@@ -49,7 +50,7 @@ const PersonalInfoSection = (_props: Props) => {
   return (
     <Card className="max-w-xl w-full mb-10 shadow-none">
       <CardHeader>
-        <CardDescription>개인 정보</CardDescription>
+        <CardTitle className="text-base">개인 정보</CardTitle>
       </CardHeader>
       <Form {...formOptions}>
         <form onSubmit={handleSubmit(onSubmit)} onReset={onReset}>

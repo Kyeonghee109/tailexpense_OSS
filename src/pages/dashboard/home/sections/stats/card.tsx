@@ -15,7 +15,7 @@ const StatCard = (props: Props) => {
   return (
     <Card>
       <CardHeader className="p-4">
-        <span className="uppercase text-sm text-muted-foreground font-semibold">
+        <span className="text-sm text-muted-foreground font-medium">
           {title}
         </span>
         <h1 className="text-2xl font-bold">

@@ -51,7 +51,7 @@ const MonthlyUsage = (props: Props) => {
 
   return (
     <div className="h-full flex flex-col">
-      <h3 className="text-sm uppercase mb-3 font-medium text-muted-foreground">
+      <h3 className="text-base font-semibold mb-3">
         이번 달 카테고리별 지출
       </h3>
       <Card className="flex-1 flex flex-col justify-center">

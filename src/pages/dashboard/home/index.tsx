@@ -25,8 +25,10 @@ const DashboardHomePage = (props: Props) => {
             </div>
             <div className="col-span-12 lg:col-span-8">
               <BudgetUsage />
-              <CpiComparisonChart />
             </div>
+          </div>
+          <div className="mb-10">
+            <CpiComparisonChart />
           </div>
           <ExpenseStats />
           <AgeComparison />
