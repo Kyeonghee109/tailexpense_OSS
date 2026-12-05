@@ -1,4 +1,4 @@
-import { subDays } from "date-fns";
+import { format, subDays } from "date-fns";
 import { useMemo, useState } from "react";
 import { Area, AreaChart, CartesianGrid, XAxis } from "recharts";
 
@@ -51,11 +51,17 @@ const ExpenseStats = () => {
 
   const { data } = useExpenseStats(start.toISOString(), date);
 
-  const report = data?.expenses?.map((item) => ({
-    _id: item._id,
-    amount: item.amount / 100,
-    date: item.date,
-  }));
+  // 같은 날 지출은 하루 합계로 묶는다
+  const report = useMemo(() => {
+    const daily = new Map<string, number>();
+    data?.expenses?.forEach((item) => {
+      const day = format(new Date(item.date), "yyyy-MM-dd");
+      daily.set(day, (daily.get(day) ?? 0) + item.amount / 100);
+    });
+    return [...daily.entries()]
+      .sort(([a], [b]) => a.localeCompare(b))
+      .map(([day, amount]) => ({ date: `${day}T00:00:00`, amount }));
+  }, [data]);
 
   return (
     <Card>
