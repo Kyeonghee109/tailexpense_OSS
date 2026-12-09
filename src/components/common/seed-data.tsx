@@ -4,6 +4,11 @@ import { seedData } from "~/db/seed";
 import { refreshAllData } from "~/db/services/backup";
 import { Button } from "../ui/button";
 
+// 발표 시연용: 배포(Vercel) 환경에서도 예시 데이터 버튼을 보여준다.
+// 시연이 끝나면 Vercel 환경 변수에 VITE_SHOW_SEED=false 를 넣고 재배포하면 다시 개발 환경에서만 보인다.
+const SHOW_SEED_BUTTON =
+  import.meta.env.DEV || import.meta.env.VITE_SHOW_SEED !== "false";
+
 type Props = {};
 
 const SeedData = (_props: Props) => {
@@ -28,7 +33,7 @@ const SeedData = (_props: Props) => {
     }
   };
 
-  if (import.meta.env.DEV) {
+  if (SHOW_SEED_BUTTON) {
     return (
       <Button className="mt-20" onClick={onSeed} disabled={isLoading}>
         예시 데이터
