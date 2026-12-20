@@ -68,7 +68,8 @@ const DataManagementSection = (_props: Props) => {
     try {
       const r = await importFile(file);
       toast.success(
-        `가져오기 완료: 지출 ${r.expenses}건, 카테고리 ${r.categories}개, 예산 ${r.budgets}개`,
+        `가져오기 완료: 지출 ${r.expenses}건, 카테고리 ${r.categories}개, 예산 ${r.budgets}개` +
+          (r.skipped > 0 ? ` (이미 있는 지출 ${r.skipped}건은 건너뜀)` : ""),
         { id: toastId }
       );
     } catch (error) {
