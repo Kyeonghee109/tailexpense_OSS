@@ -59,9 +59,48 @@ TailExpense OSS는 오픈소스 가계부 앱 [TailExpense](https://github.com/t
   - 설정에서 연령대(20대~70대 이상)를 고르면 대시보드에 또래 평균과 이번 달 내 지출을 비교한 그래프가 나옵니다. 항목별 그래프에는 내 지출도 함께 표시됩니다.
   - 20대·30대는 통계청 가계금융복지조사(연간), 40대 이상은 가계동향조사(분기)를 사용합니다. 가구당 금액을 평균 가구원 수로 나눠 1인당으로 비교합니다.
   - 그래프에 통계 기준 시점(예: 2025년 연간, 2026년 3분기)과 통계청 갱신일을 표시합니다.
+- **데이터 백업·복원 (내보내기 / 가져오기)**
+  - 원본에는 설정 화면에 CSV·JSON·PDF 버튼과 파일 입력창만 있고 실제 동작은 구현되어 있지 않았습니다. 이 프로젝트에서 실제 기능을 구현했습니다.
+  - **JSON 백업:** 카테고리·예산·지출·반복 지출 전체를 하나의 파일로 내보내고, 다른 기기나 브라우저에서 가져와 그대로 복원합니다. 같은 파일을 여러 번 가져와도 ID 기준으로 덮어써 중복이 생기지 않습니다.
+  - **CSV 내보내기·가져오기:** 지출 내역을 엑셀에서 열 수 있는 CSV(한글 깨짐 방지 BOM 포함)로 내보내고, 날짜·항목·카테고리·금액 열이 있는 CSV를 가져옵니다. 없는 카테고리는 자동으로 만듭니다.
+  - **PDF 보고서:** 월별 예산 대비 지출과 지출 내역을 보고서 형태로 만들어 인쇄 창에서 PDF로 저장합니다.
+  - 가져오는 동안 로딩 표시, 완료 시 가져온 항목 수, 실패 시 오류 메시지를 보여줍니다.
+  - 위치: **설정 → 데이터 관리**
 - **한국어 UI와 사용성 개선**
   - 앱 전체를 한국어로 번역하고 Pretendard 폰트를 적용했습니다.
   - 지출·카테고리·예산 표에서 체크한 항목을 한 번에 삭제할 수 있습니다.
+  - 예시 데이터를 중복으로 추가하기 전에 확인 창을 띄웁니다.
+
+<!-- TODO: docs/screenshots 폴더에 캡처를 넣은 뒤 이 주석을 풀면 화면 표가 표시됩니다.
+## 📱 화면
+
+
+| 화면 | Desktop | Mobile |
+|---|---|---|
+| 대시보드 | <img src="./docs/screenshots/dashboard-desktop.png" width="480" /> | <img src="./docs/screenshots/dashboard-mobile.png" width="200" /> |
+| 지출 목록 | <img src="./docs/screenshots/expenses-desktop.png" width="480" /> | <img src="./docs/screenshots/expenses-mobile.png" width="200" /> |
+| 물가 대비 지출 분석 | <img src="./docs/screenshots/cpi-desktop.png" width="480" /> | <img src="./docs/screenshots/cpi-mobile.png" width="200" /> |
+| 설정 · 데이터 관리 | <img src="./docs/screenshots/settings-desktop.png" width="480" /> | <img src="./docs/screenshots/settings-mobile.png" width="200" /> |
+-->
+
+## 🎨 UI 프레임워크와 반응형 구현
+
+- **CSS Framework:** Tailwind CSS 4의 유틸리티 클래스로 레이아웃·간격·색상을 구성했습니다.
+- **UI 컴포넌트:** shadcn/ui 방식(Radix UI 기반)의 컴포넌트를 `src/components/ui`에 두고 사용합니다. 버튼, 카드, 표, 다이얼로그 등이 같은 스타일을 공유합니다.
+- **테마 커스터마이징:** `src/styles/colors.css`의 CSS 변수로 라이트·다크 모드 색상을 관리하고, 한국어 가독성을 위해 기본 글꼴을 Pretendard로 바꿨습니다. 예산 소진율 경고는 주황·빨강으로 구분합니다.
+- **반응형:**
+  - Tailwind 반응형 접두사(`sm`·`md`·`lg`)로 화면 크기에 따라 그리드와 배치를 바꿉니다.
+  - 데스크톱에서는 고정 사이드바, 모바일에서는 메뉴 버튼으로 여는 사이드바를 사용합니다.
+  - 입력 창은 데스크톱에서 가운데 다이얼로그, 모바일에서 아래에서 올라오는 드로어로 열립니다(`responsive-modal`).
+  - 지출·예산·카테고리 표는 데스크톱용 표와 모바일용 카드 목록을 따로 제공합니다(`desktop-view` / `mobile-view`).
+
+## 💬 발표 피드백 및 반영
+
+| 피드백 | 검토 내용 | 반영 결과 |
+|---|---|---|
+| 노트북과 휴대폰에서 같은 데이터를 볼 수 없다 (브라우저마다 따로 저장됨) | 로그인과 서버 동기화를 검토했지만, 가계부는 민감한 금융 정보라 서버 없이 기기에만 저장하는 원래 설계를 유지하고 일정도 고려해 이번 범위에서는 제외했습니다. | JSON 백업·복원으로 기기 간 데이터를 옮길 수 있게 했습니다. 실시간 동기화는 향후 과제로 남깁니다. |
+
+> **기기 간 데이터 옮기기:** 기존 기기에서 **설정 → 데이터 관리 → JSON** 으로 내보낸 뒤, 새 기기에서 같은 화면의 **가져오기**로 파일을 선택합니다.
 
 ## 🔧 주요 변경 사항
 
@@ -78,6 +117,11 @@ TailExpense OSS는 오픈소스 가계부 앱 [TailExpense](https://github.com/t
 | [#14](https://github.com/Kyeonghee109/tailexpense_OSS/pull/14) | 박주아 | 물가 대비 지출 분석 차트, 카테고리–물가 품목 연결 |
 | [#15](https://github.com/Kyeonghee109/tailexpense_OSS/pull/15) | 박주아 | 물가상승률 계산 수정 |
 | [#16](https://github.com/Kyeonghee109/tailexpense_OSS/pull/16) | 민경희 | 앱 전체 한국어화, 폰트·UI 정리, 물가 차트 디자인 통일, 일괄 삭제, 반복 지출 추가 버튼, 지난달 대비 계산 수정 |
+| [#17](https://github.com/Kyeonghee109/tailexpense_OSS/pull/17) | 민경희 | README 갱신 |
+| [#18](https://github.com/Kyeonghee109/tailexpense_OSS/pull/18) | 민경희 | 예시 데이터 날짜 보정, 중복 추가 방지 확인 창, 월별 예산 그래프 순서 수정 |
+| [#19](https://github.com/Kyeonghee109/tailexpense_OSS/pull/19), [#20](https://github.com/Kyeonghee109/tailexpense_OSS/pull/20) | 박주아 | 데이터 내보내기·가져오기(JSON·CSV·PDF) 구현 및 오류 수정 |
+| [#21](https://github.com/Kyeonghee109/tailexpense_OSS/pull/21) | 민경희 | Safari 등에서 이전 버전 페이지가 뜨는 문제 수정 (서비스워커 제거) |
+| [#22](https://github.com/Kyeonghee109/tailexpense_OSS/pull/22) | 민경희 | 배포 환경에서도 예시 데이터 버튼 표시 (발표 시연용) |
 
 **변경·추가된 주요 파일**
 
@@ -93,6 +137,7 @@ TailExpense OSS는 오픈소스 가계부 앱 [TailExpense](https://github.com/t
 - `src/pages/dashboard/home/sections/cpi-comparison-chart.tsx`, `src/utils/cpi-category-mapping.ts`: 물가 대비 지출 분석 차트와 카테고리–물가 품목 연결
 - `src/components/common/bulk-delete-button.tsx`: 표 선택 삭제
 - `src/utils/zod-ko.ts`: 입력 오류 메시지 한국어화
+- `src/db/services/backup.ts`, `src/pages/dashboard/settings/sections/data-management`: 데이터 내보내기·가져오기
 
 ## 🚀 실행 방법
 
@@ -114,10 +159,17 @@ pnpm dev
 
 ### 환경 변수
 
-저장소의 `.env` 파일에는 DB 설정(`VITE_APP_DB_NAME`, `VITE_APP_DB_VERSION`)이 이미 들어 있습니다. 여기에 아래 API 키를 추가합니다. 키는 [KOSIS 공유서비스](https://kosis.kr/openapi/)에서 발급받습니다.
+저장소의 `.env` 파일에는 DB 설정(`VITE_APP_DB_NAME`, `VITE_APP_DB_VERSION`)만 들어 있고 API 키는 없습니다. 프로젝트 루트에 `.env.local` 파일을 만들어 아래 키를 넣습니다. `.env.local`은 `.gitignore`에 포함되어 저장소에 올라가지 않습니다.
 
 ```bash
+# KOSIS 공유서비스(https://kosis.kr/openapi/)에서 발급
 VITE_KOSIS_API_KEY=KOSIS_인증키
+
+# 공공데이터포털(https://www.data.go.kr/)의 생필품 가격 정보 API에서 발급
+VITE_PRICE_API_KEY=공공데이터_인증키
+
+# (선택) 배포 환경에서 예시 데이터 버튼을 숨기려면 false (개발 환경에서는 항상 표시)
+# VITE_SHOW_SEED=false
 ```
 
 > `VITE_`로 시작하는 값은 빌드 결과물에 포함되어 브라우저에서 볼 수 있습니다. 공개되면 안 되는 키는 넣지 마세요.
@@ -148,8 +200,13 @@ React 19, TypeScript, Vite, Tailwind CSS 4, Radix UI, Recharts, React Hook Form 
 | 이름 | 역할 |
 |---|---|
 | 민경희 | 예산 임계치 알림, 반복 지출, 연령대별 지출 비교, 한국어화·UI, 배포 및 환경 구축 |
-| 박주아 | 공공데이터·KOSIS API 연동, 물가 대비 지출 분석 |
+| 박주아 | 공공데이터·KOSIS API 연동, 물가 대비 지출 분석, 데이터 내보내기·가져오기 |
+
+## ⚠️ 한계 및 향후 계획
+
+- **기기 간 실시간 동기화 없음:** 데이터가 각 브라우저에 저장되므로 기기를 바꾸면 JSON 백업으로 직접 옮겨야 합니다. 이후 로그인과 클라우드 DB(예: Supabase)를 붙여 동기화하는 것을 검토합니다. 데이터 처리는 `src/db/services`에 모여 있어 저장소만 바꾸는 방식으로 확장할 수 있습니다.
+- **API 키 노출:** 서버 없이 브라우저에서 공공 API를 직접 호출하므로 키가 네트워크 요청에 보입니다. 서버리스 함수로 프록시하면 개선할 수 있습니다.
 
 ## 📄 License
 
-원본 프로젝트 [tonmoydeb404/tailexpense](https://github.com/tonmoydeb404/tailexpense)의 라이선스(MIT)를 따릅니다.
+원본 프로젝트 [tonmoydeb404/tailexpense](https://github.com/tonmoydeb404/tailexpense)의 라이선스(MIT)를 따릅니다. 원본 저장소에는 별도 LICENSE 파일이 없고 README에 MIT License로 명시되어 있어, 이 저장소의 [LICENSE](./LICENSE) 파일에 원작자 저작권 고지를 포함했습니다.

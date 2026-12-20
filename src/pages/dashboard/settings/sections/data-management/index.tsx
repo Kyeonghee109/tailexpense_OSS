@@ -27,6 +27,19 @@ const exporters: Record<ExportKind, () => Promise<number>> = {
   PDF: exportPDF,
 };
 
+// 기기·브라우저마다 CSV의 파일 형식(MIME)을 다르게 인식해 선택이 막히는 경우가 있어
+// 흔히 쓰이는 형식을 모두 허용한다. 잘못된 파일은 importFile에서 오류 메시지로 걸러진다.
+const IMPORT_ACCEPT = [
+  ".json",
+  ".csv",
+  "application/json",
+  "text/csv",
+  "text/comma-separated-values",
+  "application/csv",
+  "application/vnd.ms-excel",
+  "text/plain",
+].join(",");
+
 const DataManagementSection = (_props: Props) => {
   const [busy, setBusy] = useState<ExportKind | "IMPORT" | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
@@ -109,7 +122,7 @@ const DataManagementSection = (_props: Props) => {
             id="data-import"
             ref={fileRef}
             type="file"
-            accept=".json,.csv,application/json,text/csv"
+            accept={IMPORT_ACCEPT}
             disabled={busy !== null}
             onChange={(e) => onImport(e.target.files?.[0])}
           />
