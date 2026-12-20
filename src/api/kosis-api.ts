@@ -23,7 +23,7 @@ export async function fetchConsumerPriceIndex(): Promise<CpiCategoryData[]> {
     newEstPrdCnt: "13", // 전년 동월 비교를 위해 최근 13개월 조회
     outputFields: "OBJ_ID NM UNIT_NM PRD_DE LST_CHN_DE ",
     orgId: "101",
-    tblId: "DT_1J22001",
+    tblId: "DT_1M25001",
   });
 
   const response = await fetch(`/kosis-api/openapi/Param/statisticsParameterData.do?${params.toString()}`);
