@@ -22,6 +22,8 @@ export interface ImportResult {
   budgets: number;
   expenses: number;
   recurring_expenses: number;
+  // CSV 가져오기에서 이미 있는 지출과 같아 건너뛴 행 수
+  skipped: number;
 }
 
 // 화면의 모든 SWR 캐시를 다시 불러오게 한다 (가져오기·예시 데이터 후 즉시 반영)
@@ -228,7 +230,7 @@ const sameMonth = (a: string, b: string) =>
 
 const importBackup = async (data: BackupData): Promise<ImportResult> => {
   const db = await getDB();
-  const result: ImportResult = { categories: 0, budgets: 0, expenses: 0, recurring_expenses: 0 };
+  const result: ImportResult = { categories: 0, budgets: 0, expenses: 0, recurring_expenses: 0, skipped: 0 };
 
   const existingBudgets = await db.getAll("budgets");
   const tx = db.transaction(["categories", "budgets", "expenses", "recurring_expenses"], "readwrite");
@@ -275,7 +277,23 @@ const importCSV = async (text: string): Promise<ImportResult> => {
   const db = await getDB();
   const categories = await db.getAll("categories");
   const byName = new Map(categories.map((c) => [c.name, c._id]));
-  const result: ImportResult = { categories: 0, budgets: 0, expenses: 0, recurring_expenses: 0 };
+  const result: ImportResult = { categories: 0, budgets: 0, expenses: 0, recurring_expenses: 0, skipped: 0 };
+
+  // CSV에는 ID가 없어 같은 파일을 다시 가져오면 지출이 중복된다.
+  // 날짜(분 단위)·항목·금액·카테고리 이름이 모두 같은 지출이 이미 있으면 건너뛴다.
+  const nameById = new Map(categories.map((c) => [c._id, c.name]));
+  const expenseKey = (date: Date, title: string, amount: number, categoryName: string) =>
+    [format(date, "yyyy-MM-dd HH:mm"), title, amount, categoryName].join("\u0000");
+  const existingKeys = new Set(
+    (await db.getAll("expenses")).map((e) =>
+      expenseKey(
+        new Date(e.date),
+        (e.title ?? "").trim(),
+        e.amount,
+        (e.category && nameById.get(e.category)) || ""
+      )
+    )
+  );
 
   const tx = db.transaction(["categories", "expenses"], "readwrite");
   for (const r of rows.slice(1)) {
@@ -283,8 +301,16 @@ const importCSV = async (text: string): Promise<ImportResult> => {
     const amount = Number((r[iAmount] ?? "").replace(/[^0-9.-]/g, ""));
     if (!isValid(date) || !Number.isFinite(amount)) continue;
 
-    let category: string | null = null;
+    const title = iTitle >= 0 ? (r[iTitle] ?? "").trim() : "";
+    const amountInt = Math.round(amount * 100);
     const name = iCategory >= 0 ? (r[iCategory] ?? "").trim() : "";
+    const categoryName = name && name !== "미분류" ? name : "";
+    if (existingKeys.has(expenseKey(date, title, amountInt, categoryName))) {
+      result.skipped++;
+      continue;
+    }
+
+    let category: string | null = null;
     if (name && name !== "미분류") {
       category = byName.get(name) ?? null;
       if (!category) {
@@ -297,8 +323,8 @@ const importCSV = async (text: string): Promise<ImportResult> => {
 
     await tx.objectStore("expenses").put({
       _id: nanoid(),
-      title: iTitle >= 0 ? (r[iTitle] ?? "").trim() : "",
-      amount: Math.round(amount * 100),
+      title,
+      amount: amountInt,
       category,
       date: date.toISOString(),
     });
