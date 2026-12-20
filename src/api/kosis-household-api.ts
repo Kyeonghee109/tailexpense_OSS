@@ -36,7 +36,7 @@ export const ageGroupLabel = (code: string | null | undefined) =>
   findAgeGroup(code)?.label ?? null;
 
 /**
- * 소비지출 12대 분류. `index`(1~12)는 소비자물가지수(DT_1J22001) 대분류
+ * 소비지출 12대 분류. `index`(1~12)는 소비자물가지수(DT_1M25001) 대분류
  * A~L 과 같은 순서라서, 카테고리 ↔ KOSIS 매핑 하나로 두 통계를 모두 쓸 수 있다.
  */
 export const SPENDING_CATEGORIES = [
