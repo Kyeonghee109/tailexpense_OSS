@@ -5,9 +5,21 @@ import type { BudgetCreate, BudgetUpdate } from "../types";
 
 export const createBudget = async (data: BudgetCreate) => {
   const db = await getDB();
+  const month = startOfMonth(data.month);
+
+  // 같은 달 예산은 하나만 둔다. 저장 형식(UTC/로컬 시간)이 달라도 같은 달이면 막는다.
+  const existing = await db.getAll("budgets");
+  if (
+    existing.some(
+      (b) => startOfMonth(new Date(b.month)).getTime() === month.getTime()
+    )
+  ) {
+    throw new Error("이미 이 달의 예산이 있어요. 기존 예산을 수정해 주세요.");
+  }
+
   return db.add("budgets", {
     ...data,
-    month: formatISO(startOfMonth(data.month)),
+    month: formatISO(month),
     _id: nanoid(),
   });
 };

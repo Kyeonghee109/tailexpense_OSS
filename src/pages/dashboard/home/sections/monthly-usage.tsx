@@ -85,11 +85,16 @@ const MonthlyUsage = (props: Props) => {
                           <tspan
                             x={viewBox.cx}
                             y={viewBox.cy}
-                            className="fill-foreground text-2xl 2xl:text-3xl font-bold"
+                            className="fill-foreground text-lg sm:text-xl 2xl:text-2xl font-bold"
                           >
-                            {formatCurrency(total, currency, {
-                              minimumFractionDigits: 0,
-                            })}
+                            {/* 금액이 길면 도넛 안쪽 원을 넘치므로 1천만 이상은 축약 표시 */}
+                            {formatCurrency(
+                              total,
+                              currency,
+                              total >= 10_000_000
+                                ? { notation: "compact", maximumFractionDigits: 1 }
+                                : { minimumFractionDigits: 0 }
+                            )}
                           </tspan>
                           <tspan
                             x={viewBox.cx}

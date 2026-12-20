@@ -1,4 +1,11 @@
-import { setDate, setMonth, setYear, startOfMonth, subMonths } from "date-fns";
+import {
+  formatISO,
+  setDate,
+  setMonth,
+  setYear,
+  startOfMonth,
+  subMonths,
+} from "date-fns";
 import { nanoid } from "nanoid";
 import type { IBudget } from "~/types/budget";
 import type { ICategory } from "~/types/category";
@@ -91,9 +98,10 @@ export const seedData = async () => {
     .map((item) => ({
       ...item,
       amount: toBudgetAmount(item.amount),
-      month: startOfMonth(
-        setYear(item.month, new Date().getFullYear())
-      ).toISOString(),
+      // 화면에서 추가한 예산과 같은 형식(로컬 시간 ISO)으로 저장해 같은 달 중복을 막는다
+      month: formatISO(
+        startOfMonth(setYear(item.month, new Date().getFullYear()))
+      ),
       _id: nanoid(),
     }))
     .filter(

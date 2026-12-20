@@ -14,8 +14,9 @@ export const months = [
 ];
 
 export function* yearGenerator(startYear: number) {
-  const currentYear = new Date().getFullYear();
-  for (let year = startYear; year <= currentYear; year++) {
+  // 내년 예산도 미리 만들 수 있도록 다음 해까지 보여준다
+  const lastYear = new Date().getFullYear() + 1;
+  for (let year = startYear; year <= lastYear; year++) {
     yield year;
   }
 }

@@ -63,7 +63,7 @@ TailExpense OSS는 오픈소스 가계부 앱 [TailExpense](https://github.com/t
   - 원본에는 설정 화면에 CSV·JSON·PDF 버튼과 파일 입력창만 있고 실제 동작은 구현되어 있지 않았습니다. 이 프로젝트에서 실제 기능을 구현했습니다.
   - **JSON 백업:** 카테고리·예산·지출·반복 지출 전체를 하나의 파일로 내보내고, 다른 기기나 브라우저에서 가져와 그대로 복원합니다. 같은 파일을 여러 번 가져와도 ID 기준으로 덮어써 중복이 생기지 않습니다.
   - **CSV 내보내기·가져오기:** 지출 내역을 엑셀에서 열 수 있는 CSV(한글 깨짐 방지 BOM 포함)로 내보내고, 날짜·항목·카테고리·금액 열이 있는 CSV를 가져옵니다. 없는 카테고리는 자동으로 만듭니다. 날짜(분 단위)·항목·금액·카테고리가 모두 같은 지출이 이미 있으면 중복으로 보고 건너뜁니다.
-  - **PDF 보고서:** 월별 예산 대비 지출과 지출 내역을 보고서 형태로 만들어 인쇄 창에서 PDF로 저장합니다.
+  - **PDF 보고서:** 월별 예산 대비 지출과 지출 내역을 보고서 형태로 만들어 인쇄 창에서 PDF로 저장합니다. (데스크톱 브라우저 지원. 모바일 브라우저에서는 인쇄 창이 열리지 않아 JSON·CSV 내보내기를 권장합니다.)
   - 가져오는 동안 로딩 표시, 완료 시 가져온 항목 수, 실패 시 오류 메시지를 보여줍니다.
   - 위치: **설정 → 데이터 관리**
 - **한국어 UI와 사용성 개선**
@@ -71,9 +71,7 @@ TailExpense OSS는 오픈소스 가계부 앱 [TailExpense](https://github.com/t
   - 지출·카테고리·예산 표에서 체크한 항목을 한 번에 삭제할 수 있습니다.
   - 예시 데이터를 중복으로 추가하기 전에 확인 창을 띄웁니다.
 
-<!-- TODO: docs/screenshots 폴더에 캡처를 넣은 뒤 이 주석을 풀면 화면 표가 표시됩니다.
 ## 📱 화면
-
 
 | 화면 | Desktop | Mobile |
 |---|---|---|
@@ -81,7 +79,10 @@ TailExpense OSS는 오픈소스 가계부 앱 [TailExpense](https://github.com/t
 | 지출 목록 | <img src="./docs/screenshots/expenses-desktop.png" width="480" /> | <img src="./docs/screenshots/expenses-mobile.png" width="200" /> |
 | 물가 대비 지출 분석 | <img src="./docs/screenshots/cpi-desktop.png" width="480" /> | <img src="./docs/screenshots/cpi-mobile.png" width="200" /> |
 | 설정 · 데이터 관리 | <img src="./docs/screenshots/settings-desktop.png" width="480" /> | <img src="./docs/screenshots/settings-mobile.png" width="200" /> |
--->
+
+태블릿(768px)에서는 사이드바가 아이콘만 남는 형태로 줄어듭니다.
+
+<img src="./docs/screenshots/dashboard-tablet.png" width="360" />
 
 ## 🎨 UI 프레임워크와 반응형 구현
 
@@ -90,7 +91,7 @@ TailExpense OSS는 오픈소스 가계부 앱 [TailExpense](https://github.com/t
 - **테마 커스터마이징:** `src/styles/colors.css`의 CSS 변수로 라이트·다크 모드 색상을 관리하고, 한국어 가독성을 위해 기본 글꼴을 Pretendard로 바꿨습니다. 예산 소진율 경고는 주황·빨강으로 구분합니다.
 - **반응형:**
   - Tailwind 반응형 접두사(`sm`·`md`·`lg`)로 화면 크기에 따라 그리드와 배치를 바꿉니다.
-  - 데스크톱에서는 고정 사이드바, 모바일에서는 메뉴 버튼으로 여는 사이드바를 사용합니다.
+  - 데스크톱에서는 고정 사이드바, 태블릿에서는 아이콘만 남은 사이드바, 모바일에서는 하단 탭 바와 메뉴 버튼으로 여는 사이드바를 사용합니다.
   - 입력 창은 데스크톱에서 가운데 다이얼로그, 모바일에서 아래에서 올라오는 드로어로 열립니다(`responsive-modal`).
   - 지출·예산·카테고리 표는 데스크톱용 표와 모바일용 카드 목록을 따로 제공합니다(`desktop-view` / `mobile-view`).
 
@@ -122,6 +123,10 @@ TailExpense OSS는 오픈소스 가계부 앱 [TailExpense](https://github.com/t
 | [#19](https://github.com/Kyeonghee109/tailexpense_OSS/pull/19), [#20](https://github.com/Kyeonghee109/tailexpense_OSS/pull/20) | 박주아 | 데이터 내보내기·가져오기(JSON·CSV·PDF) 구현 및 오류 수정 |
 | [#21](https://github.com/Kyeonghee109/tailexpense_OSS/pull/21) | 민경희 | Safari 등에서 이전 버전 페이지가 뜨는 문제 수정 (서비스워커 제거) |
 | [#22](https://github.com/Kyeonghee109/tailexpense_OSS/pull/22) | 민경희 | 배포 환경에서도 예시 데이터 버튼 표시 (발표 시연용) |
+| [#23](https://github.com/Kyeonghee109/tailexpense_OSS/pull/23) | 민경희 | README 보완, LICENSE 추가, 금액 정수 표시, CSV 파일 선택 오류 수정 |
+| [#24](https://github.com/Kyeonghee109/tailexpense_OSS/pull/24) | 민경희 | CSV 가져오기 중복 방지 |
+| [#25](https://github.com/Kyeonghee109/tailexpense_OSS/pull/25) | 박주아 | KOSIS 소비자물가지수 2025년 기준 개편 대응 (통계표 변경) |
+| [#26](https://github.com/Kyeonghee109/tailexpense_OSS/pull/26) | 민경희 | 전체 테스트 후 버그 수정: 2글자 카테고리 허용, 같은 달 예산 중복 방지, 통화 목록에 나라 이름 표시, 도넛 차트 금액 넘침, 반복 지출 알림 한국어화, 예산 연도 범위, README 화면 캡처 |
 
 **변경·추가된 주요 파일**
 
@@ -205,6 +210,11 @@ React 19, TypeScript, Vite, Tailwind CSS 4, Radix UI, Recharts, React Hook Form 
 ## ⚠️ 한계 및 향후 계획
 
 - **기기 간 실시간 동기화 없음:** 데이터가 각 브라우저에 저장되므로 기기를 바꾸면 JSON 백업으로 직접 옮겨야 합니다. 이후 로그인과 클라우드 DB(예: Supabase)를 붙여 동기화하는 것을 검토합니다. 데이터 처리는 `src/db/services`에 모여 있어 저장소만 바꾸는 방식으로 확장할 수 있습니다.
+- **모바일 PDF 내보내기 미지원:** PDF 보고서는 숨긴 iframe에서 인쇄 창을 여는 방식이라 모바일 브라우저에서는 인쇄 창이 열리지 않습니다. 보고서를 새 탭으로 열어 공유·인쇄 메뉴로 저장하는 방식으로 개선할 수 있습니다.
+- **알려진 문제 (향후 수정):**
+  - 설정에서 연령대를 저장한 뒤 새로고침하면, 값은 저장되어 있지만 선택 칸에 "연령대 선택"으로 보입니다. 다른 메뉴에 다녀오면 정상으로 표시됩니다.
+  - 모바일 카드 목록에는 선택 체크박스가 없어 일괄 삭제는 데스크톱·태블릿 화면에서만 할 수 있습니다.
+  - 없는 주소로 들어가면 전용 안내 페이지 없이 기본 오류 화면이 나옵니다.
 - **API 키 노출:** 서버 없이 브라우저에서 공공 API를 직접 호출하므로 키가 네트워크 요청에 보입니다. 서버리스 함수로 프록시하면 개선할 수 있습니다.
 
 ## 📄 License
