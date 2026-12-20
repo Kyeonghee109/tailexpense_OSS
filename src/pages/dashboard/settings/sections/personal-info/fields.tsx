@@ -9,6 +9,30 @@ import countries from "~/data/countries.json";
 
 type Props = {};
 
+// 통화 코드만 보이면 KRW와 KPW(북한)를 헷갈리기 쉬워 나라 이름을 함께 보여주고,
+// 한국어 서비스이므로 KRW를 맨 위에 둔다. 나라 이름으로도 검색할 수 있다.
+const currencyOptions = (() => {
+  const namesByCurrency = new Map<string, string[]>();
+  for (const item of countries) {
+    if (typeof item.currency !== "string" || !item.currency) continue;
+    const names = namesByCurrency.get(item.currency) ?? [];
+    names.push(item.name);
+    namesByCurrency.set(item.currency, names);
+  }
+  const options = [...namesByCurrency.entries()].map(([code, names]) => ({
+    value: code,
+    label:
+      code === "KRW"
+        ? "KRW · 대한민국 (South Korea)"
+        : `${code} · ${names[0]}${names.length > 1 ? ` 외 ${names.length - 1}개국` : ""}`,
+    keywords: code === "KRW" ? [...names, "대한민국", "한국"] : names,
+  }));
+  return [
+    ...options.filter((o) => o.value === "KRW"),
+    ...options.filter((o) => o.value !== "KRW"),
+  ];
+})();
+
 const Fields = (props: Props) => {
   return (
     <>
@@ -21,14 +45,7 @@ const Fields = (props: Props) => {
           통화:{" "}
         </Label>
         <RHFComboField
-          options={countries
-            .filter((item) => typeof item.currency === "string")
-            .reduce(
-              (prev, curr) =>
-                prev.includes(curr.currency) ? prev : [...prev, curr.currency],
-              [] as string[]
-            )
-            .map((item) => ({ label: item, value: item }))}
+          options={currencyOptions}
           name="currency"
           placeholder="통화 선택"
           emptyPlaceholder="통화를 찾을 수 없어요"

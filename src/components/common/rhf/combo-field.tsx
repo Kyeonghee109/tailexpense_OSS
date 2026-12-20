@@ -24,6 +24,8 @@ import { cn } from "~/lib/utils";
 type Option = {
   label: string;
   value: string;
+  // 검색에 함께 쓰일 단어 (예: 통화 코드에 해당하는 나라 이름)
+  keywords?: string[];
 };
 
 type Props = {
@@ -89,6 +91,7 @@ export const RHFComboField = (props: Props) => {
                   {options.map((item) => (
                     <CommandItem
                       value={item.label}
+                      keywords={item.keywords}
                       key={item.value}
                       onSelect={() => {
                         field.onChange(item.value);
