@@ -14,7 +14,7 @@ export const useRecurringScheduler = () => {
       try {
         const created = await runRecurringScheduler();
         if (created > 0) {
-          toast.info(`${created} recurring transaction(s) added`);
+          toast.info(`반복 지출 ${created}건을 자동으로 기록했어요`);
         }
       } catch (e) {
         console.error("Recurring scheduler failed", e);

@@ -27,13 +27,19 @@ export const BudgetCreateModal = () => {
         month: values.month.toISOString(),
       },
       {
+        // 실패는 onError에서 안내하므로 예외를 다시 던지지 않는다 (콘솔의 처리 안 된 오류 방지)
+        throwOnError: false,
         onSuccess: () => {
           toast.success("예산을 추가했어요");
           reset(defaultValues);
           setModal(false);
         },
-        onError: () => {
-          toast.error("예산 추가에 실패했어요");
+        onError: (error) => {
+          toast.error(
+            error instanceof Error && error.message.startsWith("이미")
+              ? error.message
+              : "예산 추가에 실패했어요"
+          );
         },
       }
     );
